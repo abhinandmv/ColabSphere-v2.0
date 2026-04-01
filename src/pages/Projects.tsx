@@ -1,0 +1,274 @@
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import ProjectCard from "@/components/projects/ProjectCard";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { SearchBar } from "@/components/search/SearchBar";
+import { FilterPanel } from "@/components/search/FilterPanel";
+import { Plus, X } from "lucide-react";
+import { api } from "@/lib/api";
+import { transformProjectFromBackend } from "@/lib/transformers";
+import { useAuth } from "@/contexts/AuthContext";
+
+const techOptions = [
+  "React", "TypeScript", "Python", "Node.js", "Next.js", "Vue", "Angular",
+  "FastAPI", "Django", "PostgreSQL", "MongoDB", "Firebase", "AWS",
+];
+
+const Projects = () => {
+  const { user } = useAuth();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
+  const [selectedTech, setSelectedTech] = useState<string[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [projects, setProjects] = useState<any[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProjects, setTotalProjects] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch projects from API when filters change
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        // Build query parameters
+        const params: any = {
+          page: currentPage,
+          limit: 12,
+        };
+
+        if (difficultyFilter !== "all") {
+          params.difficulty = difficultyFilter;
+        }
+
+        if (statusFilter !== "all") {
+          params.status = statusFilter;
+        }
+
+        if (searchQuery) {
+          params.search = searchQuery;
+        }
+
+        if (selectedTech.length > 0) {
+          params.tech_stack = selectedTech;
+        }
+
+        // Call API
+        const response = await api.getProjects(params);
+
+        // Transform projects from backend format
+        const transformedProjects = response.projects.map(transformProjectFromBackend);
+
+        setProjects(transformedProjects);
+        setTotalPages(response.total_pages);
+        setTotalProjects(response.total);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to fetch projects");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProjects();
+  }, [searchQuery, difficultyFilter, selectedTech, statusFilter, currentPage]);
+
+  const toggleTech = (tech: string) => {
+    if (selectedTech.includes(tech)) {
+      setSelectedTech(selectedTech.filter((t) => t !== tech));
+    } else {
+      setSelectedTech([...selectedTech, tech]);
+    }
+  };
+
+  const clearFilters = () => {
+    setSearchQuery("");
+    setDifficultyFilter("all");
+    setSelectedTech([]);
+    setStatusFilter("all");
+    setCurrentPage(1);
+  };
+
+  const hasActiveFilters =
+    searchQuery !== "" ||
+    difficultyFilter !== "all" ||
+    selectedTech.length > 0 ||
+    statusFilter !== "all";
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <Header />
+
+      <main className="flex-1 container py-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-display font-bold text-foreground">
+              Browse Projects
+            </h1>
+            <p className="text-muted-foreground mt-1">
+              Find your next team and build something amazing
+            </p>
+          </div>
+          {user && (
+            <Link to="/projects/new">
+              <Button className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create Project
+              </Button>
+            </Link>
+          )}
+        </div>
+
+        {/* Filters */}
+        <div className="mb-6 flex gap-4">
+          <SearchBar
+            onSearch={setSearchQuery}
+            placeholder="Search projects, skills, or topics..."
+            className="flex-1"
+          />
+          <FilterPanel
+            filters={{
+              difficulty: difficultyFilter === "all" ? undefined : difficultyFilter,
+              status: statusFilter === "all" ? undefined : statusFilter,
+              techStack: selectedTech
+            }}
+            onFilterChange={(newFilters) => {
+              setDifficultyFilter(newFilters.difficulty || "all");
+              setStatusFilter(newFilters.status || "all");
+              setSelectedTech(newFilters.techStack);
+            }}
+            activeFilterCount={
+              (difficultyFilter !== "all" ? 1 : 0) +
+              (statusFilter !== "all" ? 1 : 0) +
+              selectedTech.length
+            }
+          />
+
+          {hasActiveFilters && !isLoading && (
+            <Button variant="ghost" onClick={clearFilters} className="h-12 px-4">
+              <X className="h-4 w-4 mr-2" />
+              Clear
+            </Button>
+          )}
+        </div>
+
+        {/* Projects Grid */}
+        {error ? (
+          <div className="text-center py-16">
+            <p className="text-destructive mb-4">{error}</p>
+            <Button variant="outline" onClick={() => window.location.reload()}>
+              Retry
+            </Button>
+          </div>
+        ) : isLoading ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="border rounded-lg p-6 space-y-4">
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <div className="flex gap-2">
+                  <Skeleton className="h-6 w-16" />
+                  <Skeleton className="h-6 w-16" />
+                  <Skeleton className="h-6 w-16" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+              </div>
+            ))}
+          </div>
+        ) : projects.length > 0 ? (
+          <>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {projects.map((project) => (
+                <Link key={project.id} to={`/projects/${project.id}`}>
+                  <ProjectCard project={project} />
+                </Link>
+              ))}
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="mt-8">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
+                        className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                      // Show first page, last page, current page, and pages around current
+                      const showPage =
+                        page === 1 ||
+                        page === totalPages ||
+                        (page >= currentPage - 1 && page <= currentPage + 1);
+
+                      if (!showPage) {
+                        // Show ellipsis for skipped pages
+                        if (page === currentPage - 2 || page === currentPage + 2) {
+                          return (
+                            <PaginationItem key={page}>
+                              <span className="px-2">...</span>
+                            </PaginationItem>
+                          );
+                        }
+                        return null;
+                      }
+
+                      return (
+                        <PaginationItem key={page}>
+                          <PaginationLink
+                            onClick={() => setCurrentPage(page)}
+                            isActive={currentPage === page}
+                            className="cursor-pointer"
+                          >
+                            {page}
+                          </PaginationLink>
+                        </PaginationItem>
+                      );
+                    })}
+
+                    <PaginationItem>
+                      <PaginationNext
+                        onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
+                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="text-center py-16">
+            <p className="text-muted-foreground mb-4">No projects found matching your criteria.</p>
+            <Button variant="outline" onClick={clearFilters}>
+              Clear filters
+            </Button>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default Projects;

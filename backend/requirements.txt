@@ -1,0 +1,26 @@
+# Core Framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+
+# MongoDB — beanie 1.x is stable with motor 3.x
+motor>=3.4.0,<4.0
+beanie>=1.26.0,<2.0
+
+# Clerk JWT verification
+PyJWT>=2.9.0
+httpx>=0.27.0
+cryptography>=43.0.0
+
+# Validation & Settings
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+email-validator>=2.2.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+
+# Rate Limiting
+slowapi>=0.1.9
+redis>=5.1.0

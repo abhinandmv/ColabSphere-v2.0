@@ -1,0 +1,118 @@
+# ── Python bytecode ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ── Virtual environments ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.python-version
+
+# ── Environment variables (never commit secrets) ──────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Distribution / packaging ──────────────────────────────────────────────────
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+__pypackages__/
+
+# ── Testing & coverage ────────────────────────────────────────────────────────
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+nosetests.xml
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── Type checkers ─────────────────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+
+# ── Documentation builds ──────────────────────────────────────────────────────
+docs/_build/
+/site
+
+# ── Jupyter ───────────────────────────────────────────────────────────────────
+.ipynb_checkpoints
+profile_default/
+ipython_config.py
+
+# ── Package manager files ─────────────────────────────────────────────────────
+Pipfile.lock
+poetry.lock
+.pdm.toml
+
+# ── Celery ────────────────────────────────────────────────────────────────────
+celerybeat-schedule
+celerybeat.pid
+
+# ── Local dev / tooling ───────────────────────────────────────────────────────
+.pybuilder/
+target/
+.scrapy
+.webassets-cache
+instance/
+*.sage.py
+cython_debug/
+
+# ── Project-specific ──────────────────────────────────────────────────────────
+uploads/
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Editor & IDE ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ────────────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+
+# ── Rope / Spyder ─────────────────────────────────────────────────────────────
+.ropeproject
+.spyderproject
+.spyproject

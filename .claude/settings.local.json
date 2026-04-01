@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(ls /Users/abhinand/projects/ColabSphere/backend/.env*)",
+      "Bash(node:*)",
+      "Bash(python3 -m venv venv)"
+    ]
+  }
+}
