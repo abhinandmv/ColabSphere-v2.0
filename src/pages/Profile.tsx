@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -27,7 +27,7 @@ const interestSuggestions = [
 ];
 
 const Profile = () => {
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, refreshUser } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -43,6 +43,20 @@ const Profile = () => {
   });
   const [newSkill, setNewSkill] = useState("");
   const [newInterest, setNewInterest] = useState("");
+
+  // Sync user data into form when user first loads (useState initializer only runs once on mount)
+  useEffect(() => {
+    if (user && !isEditing) {
+      setFormData({
+        name: user.name || "",
+        bio: user.bio || "",
+        skills: user.skills || [],
+        interests: user.interests || [],
+        github: user.github || "",
+        linkedin: user.linkedin || "",
+      });
+    }
+  }, [user]);
 
   if (authLoading) {
     return (
@@ -83,6 +97,7 @@ const Profile = () => {
     setIsSaving(true);
     try {
       await api.updateProfile(formData);
+      await refreshUser();
       toast({
         title: "Profile updated",
         description: "Your changes have been saved.",

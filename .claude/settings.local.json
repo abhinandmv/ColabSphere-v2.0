@@ -4,7 +4,8 @@
       "Bash(npm install:*)",
       "Bash(ls /Users/abhinand/projects/ColabSphere/backend/.env*)",
       "Bash(node:*)",
-      "Bash(python3 -m venv venv)"
+      "Bash(python3 -m venv venv)",
+      "Bash(npx tsc:*)"
     ]
   }
 }

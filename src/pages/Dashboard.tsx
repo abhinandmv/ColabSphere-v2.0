@@ -58,7 +58,7 @@ const transformActivityToFrontend = (item: IActivityItem): Activity => {
 };
 
 const Dashboard = () => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, refreshUser } = useAuth();
 
   const [ownedProjects, setOwnedProjects] = useState<Project[]>([]);
   const [joinedProjects, setJoinedProjects] = useState<Project[]>([]);
@@ -114,6 +114,7 @@ const Dashboard = () => {
         avatar: user?.avatar,
         onboarding_completed: true,
       });
+      await refreshUser();
       setShowOnboarding(false);
     } catch (error) {
       console.error("Failed to complete onboarding", error);

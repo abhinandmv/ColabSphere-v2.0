@@ -3,7 +3,7 @@
  * On first load it fetches /users/me to get the MongoDB id, xp_points, level, etc.
  * This ensures user.id matches owner_id / user_id stored in MongoDB.
  */
-import React, { createContext, useContext, ReactNode, useState, useEffect } from "react";
+import { createContext, useContext, ReactNode, useState, useEffect } from "react";
 import { useUser, useAuth as useClerkAuth, useClerk } from "@clerk/react";
 import { User } from "@/lib/types";
 import { api } from "@/lib/api";
@@ -13,6 +13,7 @@ interface AuthContextType {
   isLoading: boolean;
   logout: () => void;
   getToken: () => Promise<string | null>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -80,7 +81,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .finally(() => setBackendLoading(false));
   }, [clerkUser, isLoaded]);
 
-  const isLoading = !isLoaded || backendLoading;
+  const refreshUser = async () => {
+    if (!clerkUser) return;
+    setBackendLoading(true);
+    try {
+      const data: any = await api.getCurrentUser();
+      setBackendUser({
+        id: data.id,
+        email: data.email || clerkUser.primaryEmailAddress?.emailAddress || "",
+        name: data.name || clerkUser.fullName || clerkUser.username || "User",
+        avatar: data.avatar || clerkUser.imageUrl || undefined,
+        country: data.country || "",
+        timezone: data.timezone || "",
+        skills: data.skills || [],
+        interests: data.interests || [],
+        bio: data.bio || "",
+        github: data.github || undefined,
+        linkedin: data.linkedin || undefined,
+        onboarding_completed: data.onboarding_completed ?? false,
+        xp_points: data.xp_points ?? 0,
+        level: data.level || "Rookie",
+        createdAt: data.created_at || new Date().toISOString(),
+      });
+    } finally {
+      setBackendLoading(false);
+    }
+  };
+
+  // Stay in loading state if Clerk is loaded with a user but backend hasn't responded yet.
+  // Without this, there's a brief render where isLoading=false but user=null, triggering
+  // login redirects on protected pages.
+  const isLoading = !isLoaded || backendLoading || (isLoaded && !!clerkUser && !backendUser);
   const user = isLoaded && clerkUser ? backendUser : null;
 
   return (
@@ -90,6 +121,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         isLoading,
         logout: () => signOut(),
         getToken: () => getToken(),
+        refreshUser,
       }}
     >
       {children}

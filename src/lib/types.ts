@@ -117,7 +117,9 @@ export interface Notification {
     | "join_request_accepted"
     | "join_request_rejected"
     | "removed_from_team"
-    | "project_closed";
+    | "project_closed"
+    | "deletion_requested"
+    | "deletion_rejected";
   title: string;
   body: string;
   is_read: boolean;

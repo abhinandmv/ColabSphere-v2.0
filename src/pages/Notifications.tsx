@@ -18,6 +18,8 @@ const NOTIFICATION_ICONS: Record<Notification["type"], string> = {
   join_request_rejected: "❌",
   removed_from_team: "👋",
   project_closed: "✅",
+  deletion_requested: "🗑️",
+  deletion_rejected: "🚫",
 };
 
 export default function Notifications() {
