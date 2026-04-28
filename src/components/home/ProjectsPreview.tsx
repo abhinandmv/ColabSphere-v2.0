@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import ProjectCard, { Project } from "@/components/projects/ProjectCard";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
 
 const sampleProjects: Project[] = [
   {
@@ -74,11 +75,18 @@ const sampleProjects: Project[] = [
 ];
 
 const ProjectsPreview = () => {
+  const headerReveal = useScrollReveal();
+  const cardsReveal = useStaggerReveal({ staggerDelay: 100 });
+  const ctaReveal = useScrollReveal();
+
   return (
-      <section className="py-20 md:py-28 bg-gradient-soft">
+      <section className="py-20 md:py-28 bg-background border-t border-border">
         <div className="container">
           {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
+          <div
+            ref={headerReveal.ref}
+            className={`flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+          >
             <div>
               <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl mb-2">
                 Example Projects
@@ -89,43 +97,45 @@ const ProjectsPreview = () => {
             </div>
 
             {/* This button works normally */}
-            <Button variant="outline" asChild>
+            <Button variant="outline" asChild className="hover-lift">
               <Link to="/projects" className="flex items-center gap-2">
                 View All Projects
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </Button>
           </div>
 
           {/* Projects Grid — EQUAL HEIGHT FIX */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 items-stretch">
+          <div
+            ref={cardsReveal.ref}
+            className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 items-stretch"
+          >
             {sampleProjects.map((project, index) => (
-                <div
+                <Link
                     key={project.id}
-                    className="animate-fade-in-up h-full flex"
-                    style={{ animationDelay: `${index * 0.1}s` }}
-                    onClick={(e) => {
-                      // Block navigation/actions but keep hover + button feel
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
+                    to="/projects"
+                    className={`h-full flex reveal ${cardsReveal.isVisible ? 'visible' : ''}`}
+                    style={cardsReveal.getDelay(index)}
                 >
                   <ProjectCard project={project} />
-                </div>
+                </Link>
             ))}
           </div>
 
           {/* CTA */}
-          <div className="mt-16 text-center">
+          <div
+            ref={ctaReveal.ref}
+            className={`mt-16 text-center reveal-scale ${ctaReveal.isVisible ? 'visible' : ''}`}
+          >
             <p className="text-muted-foreground mb-4">
               Have an idea of your own?
             </p>
-            <Button variant="hero" size="lg" asChild>
+            <button className="btn-gradient inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium h-11 px-8 hover-lift animate-glow-pulse">
               <Link to="/signup" className="flex items-center gap-2">
                 Create Your Own Project
                 <ArrowRight className="h-5 w-5" />
               </Link>
-            </Button>
+            </button>
           </div>
         </div>
       </section>

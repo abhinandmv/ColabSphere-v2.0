@@ -144,23 +144,31 @@ const ProjectDetail = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </main>
+        <Footer />
       </div>
     );
   }
 
   if (error || !project) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-muted-foreground mb-4">
-            {error || "Project not found"}
-          </p>
-          <Link to="/projects">
-            <Button variant="outline">Back to Projects</Button>
-          </Link>
-        </div>
+      <div className="min-h-screen bg-background flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-muted-foreground mb-4">
+              {error || "Project not found"}
+            </p>
+            <Link to="/projects">
+              <Button variant="outline">Back to Projects</Button>
+            </Link>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }

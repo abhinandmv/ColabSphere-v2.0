@@ -14,6 +14,8 @@ import { ActivityItem as IActivityItem } from "@/lib/types";
 import { Activity } from "@/components/activity/ActivityItem";
 import { Plus, User, FileText, CheckCircle, Upload } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
+import GridBackground from "@/components/animations/GridBackground";
 
 // Helper to transform backend activity to frontend component props
 const transformActivityToFrontend = (item: IActivityItem): Activity => {
@@ -66,9 +68,10 @@ const Dashboard = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  if (!isLoading && !user) {
-    return <Navigate to="/login" replace />;
-  }
+  // Animation hooks
+  const headerReveal = useScrollReveal({ threshold: 0.1 });
+  const activityReveal = useScrollReveal();
+  const projectsReveal = useStaggerReveal({ staggerDelay: 100 });
 
   useEffect(() => {
     if (user && !user.onboarding_completed) {
@@ -106,6 +109,10 @@ const Dashboard = () => {
     if (user) loadDashboard();
   }, [user]);
 
+  if (!isLoading && !user) {
+    return <Navigate to="/login" replace />;
+  }
+
   const handleOnboardingComplete = async (data: any) => {
     try {
       await api.updateProfile({
@@ -134,11 +141,17 @@ const Dashboard = () => {
         />
       )}
 
-      <main className="flex-1 container py-10">
-        {/* Header */}
-        <div className="mb-8">
+      <main className="flex-1 container py-10 relative">
+        {/* Subtle grid background */}
+        <GridBackground className="opacity-50" />
+
+        <div
+          ref={headerReveal.ref}
+          className={`mb-8 relative reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+        >
           <h1 className="text-3xl font-bold">
-            Welcome back, {user?.name.split(" ")[0]}
+            Welcome back, {user?.name?.split(" ")[0] ?? "there"}
+            <span className="inline-block ml-2 animate-wiggle" style={{ animationIterationCount: 'infinite', animationDuration: '2s' }}>👋</span>
           </h1>
           <p className="text-muted-foreground">
             Recent activity across your projects
@@ -146,7 +159,10 @@ const Dashboard = () => {
         </div>
 
         {/* Recent Activity */}
-        <div className="mb-10">
+        <div
+          ref={activityReveal.ref}
+          className={`mb-10 reveal ${activityReveal.isVisible ? 'visible' : ''}`}
+        >
           <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
           <ActivityFeed activities={activities} />
         </div>
@@ -157,24 +173,38 @@ const Dashboard = () => {
             <h2 className="text-xl font-semibold">Your Projects</h2>
             <Link
               to="/my-projects"
-              className="text-sm text-primary hover:underline"
+              className="text-sm text-primary hover:underline group flex items-center gap-1"
             >
-              View all →
+              View all
+              <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
             </Link>
           </div>
 
-          {recentProjects.length === 0 ? (
-            <Card className="border-dashed">
+          {loading ? (
+            <Card className="border-dashed animate-fade-in">
+              <CardContent className="py-10 flex justify-center items-center">
+                <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              </CardContent>
+            </Card>
+          ) : recentProjects.length === 0 ? (
+            <Card className="border-dashed animate-fade-in">
               <CardContent className="py-10 text-center">
                 <p className="text-muted-foreground">
-                  You’re not part of any projects yet.
+                  You're not part of any projects yet.
                 </p>
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {recentProjects.map((project) => (
-                <Card key={project.id}>
+            <div
+              ref={projectsReveal.ref}
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {recentProjects.map((project, index) => (
+                <Card
+                  key={project.id}
+                  className={`hover-lift hover-shine reveal ${projectsReveal.isVisible ? 'visible' : ''}`}
+                  style={projectsReveal.getDelay(index)}
+                >
                   <CardContent className="py-5">
                     <div className="flex items-center justify-between mb-2">
                       <p className="font-medium line-clamp-1">
@@ -189,9 +219,10 @@ const Dashboard = () => {
                     </p>
                     <Link
                       to={`/projects/${project.id}`}
-                      className="text-sm text-primary hover:underline"
+                      className="text-sm text-primary hover:underline group flex items-center gap-1"
                     >
-                      Open Project →
+                      Open Project
+                      <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
                     </Link>
                   </CardContent>
                 </Card>

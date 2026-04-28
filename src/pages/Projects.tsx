@@ -20,6 +20,7 @@ import { Plus, X } from "lucide-react";
 import { api } from "@/lib/api";
 import { transformProjectFromBackend } from "@/lib/transformers";
 import { useAuth } from "@/contexts/AuthContext";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
 
 const techOptions = [
   "React", "TypeScript", "Python", "Node.js", "Next.js", "Vue", "Angular",
@@ -38,6 +39,10 @@ const Projects = () => {
   const [totalProjects, setTotalProjects] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Animation hooks
+  const headerReveal = useScrollReveal({ threshold: 0.1 });
+  const gridReveal = useStaggerReveal({ staggerDelay: 60 });
 
   // Fetch projects from API when filters change
   useEffect(() => {
@@ -115,7 +120,10 @@ const Projects = () => {
 
       <main className="flex-1 container py-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div
+          ref={headerReveal.ref}
+          className={`flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+        >
           <div>
             <h1 className="text-3xl font-display font-bold text-foreground">
               Browse Projects
@@ -126,7 +134,7 @@ const Projects = () => {
           </div>
           {user && (
             <Link to="/projects/new">
-              <Button className="gap-2">
+              <Button className="gap-2 hover-lift">
                 <Plus className="h-4 w-4" />
                 Create Project
               </Button>
@@ -135,7 +143,7 @@ const Projects = () => {
         </div>
 
         {/* Filters */}
-        <div className="mb-6 flex gap-4">
+        <div className="mb-6 flex gap-4 animate-fade-in" style={{ animationDelay: '0.1s' }}>
           <SearchBar
             onSearch={setSearchQuery}
             placeholder="Search projects, skills, or topics..."
@@ -160,7 +168,7 @@ const Projects = () => {
           />
 
           {hasActiveFilters && !isLoading && (
-            <Button variant="ghost" onClick={clearFilters} className="h-12 px-4">
+            <Button variant="ghost" onClick={clearFilters} className="h-12 px-4 hover-lift">
               <X className="h-4 w-4 mr-2" />
               Clear
             </Button>
@@ -169,7 +177,7 @@ const Projects = () => {
 
         {/* Projects Grid */}
         {error ? (
-          <div className="text-center py-16">
+          <div className="text-center py-16 animate-fade-in">
             <p className="text-destructive mb-4">{error}</p>
             <Button variant="outline" onClick={() => window.location.reload()}>
               Retry
@@ -178,7 +186,7 @@ const Projects = () => {
         ) : isLoading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="border rounded-lg p-6 space-y-4">
+              <div key={i} className="border rounded-lg p-6 space-y-4 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }}>
                 <Skeleton className="h-6 w-3/4" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full" />
@@ -193,9 +201,17 @@ const Projects = () => {
           </div>
         ) : projects.length > 0 ? (
           <>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <Link key={project.id} to={`/projects/${project.id}`}>
+            <div
+              ref={gridReveal.ref}
+              className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
+              {projects.map((project, index) => (
+                <Link
+                  key={project.id}
+                  to={`/projects/${project.id}`}
+                  className={`reveal ${gridReveal.isVisible ? 'visible' : ''}`}
+                  style={gridReveal.getDelay(index)}
+                >
                   <ProjectCard project={project} />
                 </Link>
               ))}
@@ -203,13 +219,13 @@ const Projects = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="mt-8">
+              <div className="mt-8 animate-fade-in">
                 <Pagination>
                   <PaginationContent>
                     <PaginationItem>
                       <PaginationPrevious
                         onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
-                        className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        className={currentPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer hover-lift"}
                       />
                     </PaginationItem>
 
@@ -248,7 +264,7 @@ const Projects = () => {
                     <PaginationItem>
                       <PaginationNext
                         onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
-                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        className={currentPage === totalPages ? "pointer-events-none opacity-50" : "cursor-pointer hover-lift"}
                       />
                     </PaginationItem>
                   </PaginationContent>
@@ -257,9 +273,9 @@ const Projects = () => {
             )}
           </>
         ) : (
-          <div className="text-center py-16">
+          <div className="text-center py-16 animate-fade-in">
             <p className="text-muted-foreground mb-4">No projects found matching your criteria.</p>
-            <Button variant="outline" onClick={clearFilters}>
+            <Button variant="outline" onClick={clearFilters} className="hover-lift">
               Clear filters
             </Button>
           </div>

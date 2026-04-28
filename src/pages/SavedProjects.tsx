@@ -17,6 +17,7 @@ import type { Project } from "@/lib/types";
 export default function SavedProjects() {
     const [projects, setProjects] = useState<Project[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
     const navigate = useNavigate();
 
@@ -25,8 +26,8 @@ export default function SavedProjects() {
             .then((data) => {
                 setProjects(data.map(transformProjectFromBackend));
             })
-            .catch(() => {
-                // silently fail — empty list shown
+            .catch((err) => {
+                setError(err.message || "Failed to load bookmarked projects");
             })
             .finally(() => setLoading(false));
     }, []);
@@ -51,6 +52,19 @@ export default function SavedProjects() {
                 <Header />
                 <div className="flex-1 flex items-center justify-center">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+                <Footer />
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="min-h-screen bg-background flex flex-col">
+                <Header />
+                <div className="flex-1 container py-12 flex flex-col items-center justify-center">
+                    <p className="text-destructive mb-4">{error}</p>
+                    <Button onClick={() => window.location.reload()}>Retry</Button>
                 </div>
                 <Footer />
             </div>

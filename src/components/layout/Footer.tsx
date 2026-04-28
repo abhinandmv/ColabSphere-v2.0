@@ -1,15 +1,21 @@
 import { Link } from "react-router-dom";
 import { Users, Github, Twitter, Linkedin } from "lucide-react";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
 const Footer = () => {
+  const footerReveal = useScrollReveal({ threshold: 0.1 });
+
   return (
     <footer className="border-t border-border bg-card py-12 md:py-16">
       <div className="container">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div
+          ref={footerReveal.ref}
+          className={`grid gap-8 md:grid-cols-2 lg:grid-cols-4 reveal ${footerReveal.isVisible ? 'visible' : ''}`}
+        >
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-hero">
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
                 <Users className="h-5 w-5 text-primary-foreground" />
               </div>
               <span className="font-display text-xl font-bold text-foreground">
@@ -20,13 +26,13 @@ const Footer = () => {
               Connecting students worldwide to build amazing projects together.
             </p>
             <div className="flex items-center gap-4">
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-125 hover:-translate-y-0.5">
                 <Twitter className="h-5 w-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-125 hover:-translate-y-0.5">
                 <Github className="h-5 w-5" />
               </a>
-              <a href="#" className="text-muted-foreground hover:text-foreground transition-colors">
+              <a href="#" className="text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-125 hover:-translate-y-0.5">
                 <Linkedin className="h-5 w-5" />
               </a>
             </div>

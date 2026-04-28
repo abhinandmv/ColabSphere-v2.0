@@ -196,8 +196,8 @@ export function OnboardingWizard({ onComplete, onSkip }: OnboardingWizardProps) 
                     {/* Step 3: Interests */}
                     {step === 3 && (
                         <div className="space-y-4 animate-fade-in">
-                            <div className="flex items-center gap-3 p-4 bg-pink-500/5 rounded-lg">
-                                <Rocket className="h-8 w-8 text-pink-500" />
+                            <div className="flex items-center gap-3 p-4 bg-secondary rounded-lg border border-border">
+                                <Rocket className="h-8 w-8" />
                                 <div>
                                     <h4 className="font-semibold">What excites you?</h4>
                                     <p className="text-sm text-muted-foreground">Choose areas that interest you</p>

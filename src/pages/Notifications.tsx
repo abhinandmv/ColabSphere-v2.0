@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Bell, CheckCheck, ChevronRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { useStaggerReveal } from "@/hooks/useScrollReveal";
 
 const NOTIFICATION_ICONS: Record<Notification["type"], string> = {
   join_request_received: "📬",
@@ -26,8 +27,7 @@ export default function Notifications() {
   const { user, isLoading: authLoading } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
-
-  if (!authLoading && !user) return <Navigate to="/login" replace />;
+  const listReveal = useStaggerReveal({ staggerDelay: 80, threshold: 0 });
 
   const { data: notifications = [], isLoading } = useQuery<Notification[]>({
     queryKey: ["notifications"],
@@ -51,6 +51,8 @@ export default function Notifications() {
     },
   });
 
+  if (!authLoading && !user) return <Navigate to="/login" replace />;
+
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   return (
@@ -59,10 +61,10 @@ export default function Notifications() {
       <main className="flex-1 container py-10 max-w-2xl">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <Bell className="h-6 w-6 text-primary" />
+            <Bell className="h-6 w-6 text-primary animate-bounce-subtle" />
             <h1 className="text-2xl font-bold">Notifications</h1>
             {unreadCount > 0 && (
-              <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-xs">
+              <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-xs pulse-dot">
                 {unreadCount}
               </Badge>
             )}
@@ -94,13 +96,16 @@ export default function Notifications() {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-2">
-            {notifications.map((n) => (
+          <div ref={listReveal.ref} className="space-y-2">
+            {notifications.map((n, idx) => (
               <Card
                 key={n.id}
+                style={listReveal.getDelay(idx)}
                 className={cn(
-                  "cursor-pointer transition-colors hover:bg-muted/30",
+                  "cursor-pointer transition-all duration-300 hover:bg-muted/30 hover:translate-x-1",
                   !n.is_read && "border-primary/30 bg-primary/5",
+                  listReveal.isVisible ? "visible" : "",
+                  "reveal"
                 )}
                 onClick={() => {
                   if (!n.is_read) markRead.mutate(n.id);

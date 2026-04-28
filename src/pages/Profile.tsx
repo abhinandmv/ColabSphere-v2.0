@@ -66,9 +66,18 @@ const Profile = () => {
     );
   }
 
-  if (!user) {
-    navigate("/login");
-    return null;
+  useEffect(() => {
+    if (!authLoading && !user) {
+      navigate("/login");
+    }
+  }, [user, authLoading, navigate]);
+
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   const addSkill = (skill: string) => {
