@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Trophy, Medal, Star, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
 
 function getLevelStyle(level: string) {
   return LEVEL_TIERS.find((t) => t.label === level) ?? LEVEL_TIERS[LEVEL_TIERS.length - 1];
@@ -55,13 +56,21 @@ export default function Leaderboard() {
 
   const maxXp = entries[0]?.xp_points ?? 1;
 
+  // Animation hooks
+  const titleReveal = useScrollReveal({ threshold: 0.1 });
+  const podiumReveal = useStaggerReveal({ staggerDelay: 150 });
+  const listReveal = useStaggerReveal({ staggerDelay: 40 });
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 container py-10 max-w-3xl">
         {/* Title */}
-        <div className="mb-8 flex items-center gap-3">
-          <TrendingUp className="h-7 w-7 text-primary" />
+        <div
+          ref={titleReveal.ref}
+          className={`mb-8 flex items-center gap-3 reveal ${titleReveal.isVisible ? 'visible' : ''}`}
+        >
+          <TrendingUp className="h-7 w-7 text-primary animate-bounce-subtle" />
           <div>
             <h1 className="text-3xl font-bold">Leaderboard</h1>
             <p className="text-muted-foreground text-sm">Top collaborators ranked by XP earned</p>
@@ -79,7 +88,10 @@ export default function Leaderboard() {
 
         {/* Top 3 podium */}
         {!isLoading && entries.length >= 3 && (
-          <div className="grid grid-cols-3 gap-3 mb-8">
+          <div
+            ref={podiumReveal.ref}
+            className="grid grid-cols-3 gap-3 mb-8"
+          >
             {[entries[1], entries[0], entries[2]].map((entry, i) => {
               const podiumRank = [2, 1, 3][i];
               const heights = ["h-24", "h-32", "h-20"];
@@ -88,13 +100,15 @@ export default function Leaderboard() {
                 <Card
                   key={entry.user_id}
                   className={cn(
-                    "flex flex-col items-center justify-end p-4 text-center transition-all",
-                    podiumRank === 1 && "border-yellow-400/50 bg-yellow-400/5",
+                    "flex flex-col items-center justify-end p-4 text-center transition-all hover-lift reveal-scale",
+                    podiumReveal.isVisible && "visible",
+                    podiumRank === 1 && "border-yellow-400/50 bg-yellow-400/5 animate-glow-pulse",
                     podiumRank === 2 && "border-gray-400/50 bg-gray-400/5",
                     podiumRank === 3 && "border-amber-600/50 bg-amber-600/5",
                   )}
+                  style={podiumReveal.getDelay(i)}
                 >
-                  <Avatar className="h-12 w-12 mb-2">
+                  <Avatar className="h-12 w-12 mb-2 transition-transform hover:scale-110">
                     <AvatarImage src={entry.avatar} />
                     <AvatarFallback>{entry.name.charAt(0)}</AvatarFallback>
                   </Avatar>
@@ -140,7 +154,7 @@ export default function Leaderboard() {
                   <div
                     key={entry.user_id}
                     className={cn(
-                      "flex items-center gap-4 px-5 py-3 transition-colors hover:bg-muted/30",
+                      "flex items-center gap-4 px-5 py-3 transition-all duration-300 hover:bg-muted/30 hover:translate-x-1",
                       isCurrentUser && "bg-primary/5",
                     )}
                   >

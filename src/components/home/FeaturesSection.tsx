@@ -1,46 +1,50 @@
 import { Search, UserPlus, MessageSquare, Rocket } from "lucide-react";
+import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
+import GridBackground from "@/components/animations/GridBackground";
+import MagneticCard from "@/components/animations/MagneticCard";
 
 const features = [
   {
     icon: Search,
     title: "Discover Projects",
     description: "Browse hundreds of projects by skill, technology, or time zone. Find the perfect match for your interests.",
-    gradient: "from-violet-500 to-purple-500",
-    bgColor: "bg-violet-50",
   },
   {
     icon: UserPlus,
     title: "Request to Join",
     description: "Send a quick request explaining your skills. Project owners review and accept in just a few clicks.",
-    gradient: "from-cyan-500 to-teal-500",
-    bgColor: "bg-cyan-50",
   },
   {
     icon: MessageSquare,
     title: "Collaborate Easily",
     description: "Join your team's private space with real-time chat, shared resources, and task management.",
-    gradient: "from-pink-500 to-rose-500",
-    bgColor: "bg-pink-50",
   },
   {
     icon: Rocket,
     title: "Build Your Portfolio",
     description: "Complete projects, earn endorsements, and showcase your work for future opportunities.",
-    gradient: "from-amber-500 to-orange-500",
-    bgColor: "bg-amber-50",
   },
 ];
 
 const FeaturesSection = () => {
+  const headerReveal = useScrollReveal();
+  const gridReveal = useStaggerReveal({ staggerDelay: 120 });
+
   return (
-    <section className="py-24 md:py-32 bg-white relative">
+    <section className="py-24 md:py-32 bg-secondary/30 relative">
+      {/* Animated grid background */}
+      <GridBackground />
+
       {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] opacity-50" />
+      <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] [background-size:20px_20px] opacity-50 dark:opacity-30" />
 
       <div className="container relative">
         {/* Section Header */}
-        <div className="mx-auto max-w-2xl text-center mb-20">
-          <div className="badge-floating text-primary mb-6 mx-auto w-fit">
+        <div
+          ref={headerReveal.ref}
+          className={`mx-auto max-w-2xl text-center mb-20 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+        >
+          <div className="badge-floating mb-6 mx-auto w-fit hover-lift">
             <span>Simple Process</span>
           </div>
           <h2 className="font-display text-4xl font-bold text-foreground md:text-5xl mb-6">
@@ -52,23 +56,27 @@ const FeaturesSection = () => {
         </div>
 
         {/* Features Grid */}
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div
+          ref={gridReveal.ref}
+          className="grid gap-8 md:grid-cols-2 lg:grid-cols-4"
+        >
           {features.map((feature, index) => (
-            <div
+            <MagneticCard
               key={feature.title}
-              className="group relative"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className={`group relative reveal ${gridReveal.isVisible ? 'visible' : ''}`}
+              style={gridReveal.getDelay(index)}
+              intensity={6}
             >
               {/* Card */}
-              <div className="card-premium p-8 h-full relative overflow-hidden">
+              <div className="card-premium p-8 h-full relative overflow-hidden hover-shine">
                 {/* Step Number */}
-                <div className={`absolute -top-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${feature.gradient} text-sm font-bold text-white shadow-lg`}>
+                <div className="absolute -top-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-12">
                   {index + 1}
                 </div>
 
                 {/* Icon */}
-                <div className={`mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl ${feature.bgColor}`}>
-                  <feature.icon className={`h-7 w-7 bg-gradient-to-br ${feature.gradient} bg-clip-text`} style={{ color: 'transparent', background: `linear-gradient(to bottom right, var(--tw-gradient-stops))`, WebkitBackgroundClip: 'text' }} />
+                <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary transition-all duration-300 group-hover:bg-primary/10 group-hover:scale-110">
+                  <feature.icon className="h-7 w-7 text-foreground transition-colors group-hover:text-primary" />
                 </div>
 
                 {/* Content */}
@@ -78,8 +86,11 @@ const FeaturesSection = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   {feature.description}
                 </p>
+
+                {/* Bottom border animation on hover */}
+                <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full" />
               </div>
-            </div>
+            </MagneticCard>
           ))}
         </div>
       </div>

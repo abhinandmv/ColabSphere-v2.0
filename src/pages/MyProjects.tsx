@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { transformProjectFromBackend } from "@/lib/transformers";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 const MyProjects = () => {
     const { user, isLoading } = useAuth();
@@ -14,10 +15,6 @@ const MyProjects = () => {
     const [ownedProjects, setOwnedProjects] = useState<any[]>([]);
     const [joinedProjects, setJoinedProjects] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-
-    if (!isLoading && !user) {
-        return <Navigate to="/login" replace />;
-    }
 
     useEffect(() => {
         const fetchMyProjects = async () => {
@@ -39,6 +36,11 @@ const MyProjects = () => {
         if (user) fetchMyProjects();
     }, [user]);
 
+    if (!isLoading && !user) {
+        return <Navigate to="/login" replace />;
+    }
+
+
     return (
         <div className="min-h-screen flex flex-col bg-background">
             <Header />
@@ -53,7 +55,9 @@ const MyProjects = () => {
                 </div>
 
                 {loading ? (
-                    <p className="text-muted-foreground">Loading your projects...</p>
+                    <div className="flex justify-center py-12">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
                 ) : (
                     <>
                         {/* Created Projects */}
@@ -80,7 +84,7 @@ const MyProjects = () => {
                                         <Link
                                             key={project.id}
                                             to={`/projects/${project.id}`}
-                                            className="block hover:scale-[1.01] transition"
+                                            className="block hover-lift transition-all duration-300"
                                         >
                                             <ProjectCard project={project} />
                                         </Link>
@@ -112,7 +116,7 @@ const MyProjects = () => {
                                         <Link
                                             key={project.id}
                                             to={`/projects/${project.id}`}
-                                            className="block hover:scale-[1.01] transition"
+                                            className="block hover-lift transition-all duration-300"
                                         >
                                             <ProjectCard project={project} />
                                         </Link>
