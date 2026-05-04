@@ -1,18 +1,34 @@
 """
 Project CRUD routes.
 """
+import re
+import logging
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pydantic import BaseModel, Field, HttpUrl, field_validator
 from datetime import datetime
 from app.db.models import User, Project, TeamMember, JoinRequest, Activity, Notification
 from app.api.deps import get_current_user
 from app.core.xp import award_xp
+from app.core.rate_limit import limiter
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
 # ── Schemas ────────────────────────────────────────────────────────────────────
+
+class CustomLink(BaseModel):
+    label: str = Field(..., min_length=1, max_length=100)
+    url: str = Field(..., min_length=1, max_length=500)
+
+    @field_validator("url")
+    @classmethod
+    def url_must_be_http(cls, v: str) -> str:
+        if not v.startswith(("http://", "https://")):
+            raise ValueError("URL must start with http:// or https://")
+        return v
+
 
 class OwnerInfo(BaseModel):
     id: str
@@ -50,48 +66,57 @@ class ProjectResponse(BaseModel):
 
 
 class ProjectCreate(BaseModel):
-    title: str
-    description: str
-    tech_stack: List[str] = []
-    roles_needed: List[str] = []
-    difficulty: str = "beginner"
-    duration: str = ""
-    max_team_size: int = 5
+    title: str = Field(..., min_length=1, max_length=200)
+    description: str = Field(..., min_length=1, max_length=5000)
+    tech_stack: List[str] = Field(default=[], max_length=30)
+    roles_needed: List[str] = Field(default=[], max_length=20)
+    difficulty: str = Field(default="beginner", pattern="^(beginner|intermediate|advanced)$")
+    duration: str = Field(default="", max_length=100)
+    max_team_size: int = Field(default=5, ge=2, le=20)
     is_beginner_friendly: bool = False
-    github_url: Optional[str] = None
-    figma_url: Optional[str] = None
-    docs_url: Optional[str] = None
-    notion_url: Optional[str] = None
-    linear_url: Optional[str] = None
-    vercel_url: Optional[str] = None
-    trello_url: Optional[str] = None
-    slack_url: Optional[str] = None
-    discord_url: Optional[str] = None
-    jira_url: Optional[str] = None
-    custom_links: List[dict] = []
+    github_url: Optional[str] = Field(default=None, max_length=500)
+    figma_url: Optional[str] = Field(default=None, max_length=500)
+    docs_url: Optional[str] = Field(default=None, max_length=500)
+    notion_url: Optional[str] = Field(default=None, max_length=500)
+    linear_url: Optional[str] = Field(default=None, max_length=500)
+    vercel_url: Optional[str] = Field(default=None, max_length=500)
+    trello_url: Optional[str] = Field(default=None, max_length=500)
+    slack_url: Optional[str] = Field(default=None, max_length=500)
+    discord_url: Optional[str] = Field(default=None, max_length=500)
+    jira_url: Optional[str] = Field(default=None, max_length=500)
+    custom_links: List[CustomLink] = Field(default=[], max_length=10)
+
+    @field_validator("tech_stack", "roles_needed", mode="before")
+    @classmethod
+    def items_max_length(cls, v):
+        if isinstance(v, list):
+            for item in v:
+                if isinstance(item, str) and len(item) > 100:
+                    raise ValueError("Each item must be 100 characters or fewer")
+        return v
 
 
 class ProjectUpdate(BaseModel):
-    title: Optional[str] = None
-    description: Optional[str] = None
-    tech_stack: Optional[List[str]] = None
-    roles_needed: Optional[List[str]] = None
-    difficulty: Optional[str] = None
-    duration: Optional[str] = None
-    max_team_size: Optional[int] = None
+    title: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    description: Optional[str] = Field(default=None, min_length=1, max_length=5000)
+    tech_stack: Optional[List[str]] = Field(default=None, max_length=30)
+    roles_needed: Optional[List[str]] = Field(default=None, max_length=20)
+    difficulty: Optional[str] = Field(default=None, pattern="^(beginner|intermediate|advanced)$")
+    duration: Optional[str] = Field(default=None, max_length=100)
+    max_team_size: Optional[int] = Field(default=None, ge=2, le=20)
     is_beginner_friendly: Optional[bool] = None
-    status: Optional[str] = None
-    github_url: Optional[str] = None
-    figma_url: Optional[str] = None
-    docs_url: Optional[str] = None
-    notion_url: Optional[str] = None
-    linear_url: Optional[str] = None
-    vercel_url: Optional[str] = None
-    trello_url: Optional[str] = None
-    slack_url: Optional[str] = None
-    discord_url: Optional[str] = None
-    jira_url: Optional[str] = None
-    custom_links: Optional[List[dict]] = None
+    status: Optional[str] = Field(default=None, pattern="^(open|closed)$")
+    github_url: Optional[str] = Field(default=None, max_length=500)
+    figma_url: Optional[str] = Field(default=None, max_length=500)
+    docs_url: Optional[str] = Field(default=None, max_length=500)
+    notion_url: Optional[str] = Field(default=None, max_length=500)
+    linear_url: Optional[str] = Field(default=None, max_length=500)
+    vercel_url: Optional[str] = Field(default=None, max_length=500)
+    trello_url: Optional[str] = Field(default=None, max_length=500)
+    slack_url: Optional[str] = Field(default=None, max_length=500)
+    discord_url: Optional[str] = Field(default=None, max_length=500)
+    jira_url: Optional[str] = Field(default=None, max_length=500)
+    custom_links: Optional[List[CustomLink]] = Field(default=None, max_length=10)
 
 
 class ProjectListResponse(BaseModel):
@@ -102,8 +127,8 @@ class ProjectListResponse(BaseModel):
 
 
 class JoinRequestCreate(BaseModel):
-    role: str
-    message: str = ""
+    role: str = Field(..., min_length=1, max_length=100)
+    message: str = Field(default="", max_length=1000)
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -112,9 +137,9 @@ async def _build_response(project: Project) -> ProjectResponse:
     owner = await User.find_one(User.id == project.owner_id)
     owner_info = OwnerInfo(
         id=owner.id if owner else project.owner_id,
-        name=owner.name if owner else "Unknown",
+        name=owner.name or "Unknown" if owner else "Unknown",
         avatar=owner.avatar if owner else None,
-        country=owner.country if owner else "",
+        country=owner.country or "" if owner else "",
     )
     return ProjectResponse(
         id=project.id,
@@ -150,10 +175,10 @@ async def _build_response(project: Project) -> ProjectResponse:
 @router.get("", response_model=ProjectListResponse)
 async def list_projects(
     page: int = Query(1, ge=1),
-    limit: int = Query(20, ge=1, le=100),
-    difficulty: Optional[str] = None,
-    status: Optional[str] = None,
-    search: Optional[str] = None,
+    limit: int = Query(20, ge=1, le=50),
+    difficulty: Optional[str] = Query(None, pattern="^(beginner|intermediate|advanced)$"),
+    status: Optional[str] = Query(None, pattern="^(open|closed)$"),
+    search: Optional[str] = Query(None, max_length=200),
     tech_stack: Optional[List[str]] = Query(None),
 ):
     query_filter: dict = {}
@@ -164,9 +189,11 @@ async def list_projects(
     if tech_stack:
         query_filter["tech_stack"] = {"$all": tech_stack}
     if search:
+        # Escape regex metacharacters to prevent ReDoS
+        escaped = re.escape(search)
         query_filter["$or"] = [
-            {"title": {"$regex": search, "$options": "i"}},
-            {"description": {"$regex": search, "$options": "i"}},
+            {"title": {"$regex": escaped, "$options": "i"}},
+            {"description": {"$regex": escaped, "$options": "i"}},
         ]
 
     total = await Project.find(query_filter).count()
@@ -196,7 +223,9 @@ async def get_project(project_id: str):
 
 
 @router.post("", response_model=ProjectResponse, status_code=201)
+@limiter.limit("5/minute")
 async def create_project(
+    request: Request,
     data: ProjectCreate,
     current_user: User = Depends(get_current_user),
 ):
@@ -210,10 +239,11 @@ async def create_project(
         project_id=project.id,
         activity_type="project_created",
         title="Project created",
-        description=f"{current_user.name} created '{project.title}'",
+        description=f"{current_user.name} created a new project",
     ).insert()
 
-    await award_xp(current_user, "project_created", f"Created project '{project.title}'")
+    await award_xp(current_user, "project_created", "Created a project")
+    logger.info("Project created: id=%s owner=%s", project.id, current_user.id)
     return await _build_response(project)
 
 
@@ -230,12 +260,19 @@ async def update_project(
         raise HTTPException(status_code=403, detail="Only the project owner can update this project")
 
     was_open = project.status == "open"
-    for field, value in data.model_dump(exclude_unset=True).items():
+    update_data = data.model_dump(exclude_unset=True)
+    # Convert CustomLink objects back to dicts for storage
+    if "custom_links" in update_data and update_data["custom_links"] is not None:
+        update_data["custom_links"] = [
+            cl if isinstance(cl, dict) else cl.model_dump()
+            for cl in update_data["custom_links"]
+        ]
+    for field, value in update_data.items():
         setattr(project, field, value)
     await project.save()
 
     if was_open and project.status == "closed":
-        await award_xp(current_user, "project_completed", f"Completed project '{project.title}'")
+        await award_xp(current_user, "project_completed", "Completed a project")
         members = await TeamMember.find(TeamMember.project_id == project_id).to_list()
         for member in members:
             if member.user_id != current_user.id:
@@ -273,6 +310,7 @@ async def request_project_deletion(
         await Activity.find(Activity.project_id == project_id).delete()
         await Notification.find(Notification.related_id == project_id).delete()
         await project.delete()
+        logger.info("Project deleted (solo owner): id=%s", project_id)
         return {"message": "Project deleted", "deleted": True}
 
     project.deletion_requested_by = current_user.id
@@ -286,7 +324,7 @@ async def request_project_deletion(
                 user_id=m.user_id,
                 type="deletion_requested",
                 title="Project deletion requested",
-                body=f"'{project.title}' owner has requested to delete this project. Your vote is required.",
+                body=f"The project owner has requested to delete this project. Your vote is required.",
                 related_id=project_id,
             ).insert()
 
@@ -324,7 +362,7 @@ async def vote_on_deletion(
             user_id=project.owner_id,
             type="deletion_rejected",
             title="Deletion request rejected",
-            body=f"{current_user.name} rejected the deletion of '{project.title}'.",
+            body="A team member rejected the deletion request.",
             related_id=project_id,
         ).insert()
         return {"message": "Deletion request cancelled"}
@@ -346,6 +384,7 @@ async def vote_on_deletion(
         await Activity.find(Activity.project_id == project_id).delete()
         await Notification.find(Notification.related_id == project_id).delete()
         await project.delete()
+        logger.info("Project deleted (unanimous vote): id=%s", project_id)
         return {"message": "Project deleted", "deleted": True}
 
     return {
@@ -374,7 +413,9 @@ async def cancel_deletion_request(
 
 
 @router.post("/{project_id}/join-requests", status_code=201)
+@limiter.limit("10/minute")
 async def submit_join_request(
+    request: Request,
     project_id: str,
     data: JoinRequestCreate,
     current_user: User = Depends(get_current_user),
@@ -413,7 +454,7 @@ async def submit_join_request(
         user_id=project.owner_id,
         type="join_request_received",
         title="New join request",
-        body=f"{current_user.name} wants to join '{project.title}' as {data.role}.",
+        body=f"Someone wants to join '{project.title}' as {data.role}.",
         related_id=project_id,
     ).insert()
 

@@ -44,7 +44,6 @@ const Profile = () => {
   const [newSkill, setNewSkill] = useState("");
   const [newInterest, setNewInterest] = useState("");
 
-  // Sync user data into form when user first loads (useState initializer only runs once on mount)
   useEffect(() => {
     if (user && !isEditing) {
       setFormData({
@@ -57,14 +56,6 @@ const Profile = () => {
       });
     }
   }, [user]);
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   useEffect(() => {
     if (!authLoading && !user) {

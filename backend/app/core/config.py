@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     # Redis (for rate limiting)
     REDIS_URL: str = "redis://localhost:6379/0"
 
+    # Upload limits
+    MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024   # 10 MB per file
+    MAX_REQUEST_BODY_SIZE: int = 512 * 1024    # 512 KB for JSON bodies
+
+    # Chat message length cap
+    MAX_CHAT_MSG_LEN: int = 4000
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, v):
@@ -40,7 +47,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
-        case_sensitive=False
+        case_sensitive=False,
+        extra="ignore",
     )
 
 

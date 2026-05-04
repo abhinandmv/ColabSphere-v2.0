@@ -19,7 +19,7 @@ const CORS_ORIGINS = CORS_ORIGINS_RAW.split(',').map((s) => s.trim()).filter(Boo
 
 const CORS_ORIGIN_REGEX = process.env.CORS_ORIGIN_REGEX
   ? new RegExp(process.env.CORS_ORIGIN_REGEX)
-  : null;
+  : /^https?:\/\/(localhost|127\.0\.0\.1)(:[0-9]+)?$/;
 
 const PORT = parseInt(process.env.PORT || '8000', 10);
 const ENVIRONMENT = process.env.ENVIRONMENT || 'development';

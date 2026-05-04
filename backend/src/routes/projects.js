@@ -71,9 +71,10 @@ router.get('/', async (req, res, next) => {
     if (status) filter.status = status;
     if (techStack && techStack.length > 0) filter.tech_stack = { $all: techStack };
     if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { title: { $regex: escapedSearch, $options: 'i' } },
+        { description: { $regex: escapedSearch, $options: 'i' } },
       ];
     }
 

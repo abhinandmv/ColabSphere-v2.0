@@ -3,8 +3,8 @@ Beanie Document models for MongoDB.
 Replaces SQLAlchemy ORM models.
 """
 from beanie import Document, Indexed
-from pydantic import Field, ConfigDict
-from typing import Optional, List, Annotated
+from pydantic import Field, ConfigDict, model_validator
+from typing import Optional, List, Annotated, Any
 from datetime import datetime
 import uuid
 
@@ -35,6 +35,19 @@ class User(Document):
         name = "users"
 
     model_config = ConfigDict(populate_by_name=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce_null_strings(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            _str_defaults: dict[str, str] = {
+                "clerk_user_id": "", "email": "", "name": "",
+                "country": "", "timezone": "", "bio": "", "level": "Rookie",
+            }
+            for field, default in _str_defaults.items():
+                if data.get(field) is None:
+                    data[field] = default
+        return data
 
 
 class Project(Document):

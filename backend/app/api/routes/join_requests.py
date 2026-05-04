@@ -1,11 +1,14 @@
 """
 Join request routes — accept / reject / list my requests.
 """
-from fastapi import APIRouter, Depends, HTTPException
+import logging
+from fastapi import APIRouter, Depends, HTTPException, Request
 from app.db.models import User, Project, JoinRequest, TeamMember, Notification, Activity
 from app.api.deps import get_current_user
 from app.core.xp import award_xp
+from app.core.rate_limit import limiter
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
@@ -28,7 +31,9 @@ async def get_my_requests(current_user: User = Depends(get_current_user)):
 
 
 @router.put("/{request_id}/accept")
+@limiter.limit("20/minute")
 async def accept_join_request(
+    request: Request,
     request_id: str,
     current_user: User = Depends(get_current_user),
 ):
@@ -65,13 +70,13 @@ async def accept_join_request(
         project_id=project.id,
         activity_type="user_joined",
         title="Joined a project",
-        description=f"{applicant.name if applicant else 'User'} joined '{project.title}' as {join_request.role}",
+        description=f"A new member joined '{project.title}' as {join_request.role}",
     ).insert()
 
     # Award XP — to the applicant for joining, and to the owner for accepting
     if applicant:
         await award_xp(applicant, "joined_team", f"Joined '{project.title}'")
-    await award_xp(current_user, "accepted_request", f"Accepted {applicant.name if applicant else 'a user'} into '{project.title}'")
+    await award_xp(current_user, "accepted_request", f"Accepted a member into '{project.title}'")
 
     # Notify the applicant
     await Notification(
@@ -82,11 +87,14 @@ async def accept_join_request(
         related_id=project.id,
     ).insert()
 
+    logger.info("Join request accepted: request=%s project=%s", request_id, project.id)
     return {"message": "Join request accepted", "request_id": join_request.id}
 
 
 @router.put("/{request_id}/reject")
+@limiter.limit("20/minute")
 async def reject_join_request(
+    request: Request,
     request_id: str,
     current_user: User = Depends(get_current_user),
 ):

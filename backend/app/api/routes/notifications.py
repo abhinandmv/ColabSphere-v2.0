@@ -1,16 +1,19 @@
 """
 Notifications routes.
 """
-from fastapi import APIRouter, Depends, HTTPException
+import logging
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from app.db.models import User, Notification
 from app.api.deps import get_current_user
+from app.core.rate_limit import limiter
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
 @router.get("")
 async def get_notifications(
-    limit: int = 50,
+    limit: int = Query(50, ge=1, le=100),
     current_user: User = Depends(get_current_user),
 ):
     notifications = (
@@ -50,6 +53,7 @@ async def mark_notification_read(
     notification = await Notification.find_one(Notification.id == notification_id)
     if not notification:
         raise HTTPException(status_code=404, detail="Notification not found")
+    # Enforce ownership — prevent horizontal privilege escalation
     if notification.user_id != current_user.id:
         raise HTTPException(status_code=403, detail="Not your notification")
     notification.is_read = True
@@ -58,7 +62,11 @@ async def mark_notification_read(
 
 
 @router.put("/read-all")
-async def mark_all_read(current_user: User = Depends(get_current_user)):
+@limiter.limit("10/minute")
+async def mark_all_read(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+):
     unread = await Notification.find(
         Notification.user_id == current_user.id,
         Notification.is_read == False,  # noqa: E712

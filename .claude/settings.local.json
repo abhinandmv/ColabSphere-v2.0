@@ -5,7 +5,25 @@
       "Bash(ls /Users/abhinand/projects/ColabSphere/backend/.env*)",
       "Bash(node:*)",
       "Bash(python3 -m venv venv)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(grep -r \"helmet\\\\|headers\\\\|security\\\\|csrf\\\\|xss\" /Users/abhinand/projects/ColabSphere --include=\"*.py\" --include=\"*.js\" --include=\"*.ts\" ! -path \"*/node_modules/*\" ! -path \"*/venv/*\" ! -path \"*/.git/*\")",
+      "Bash(grep -r \"zod\\\\|pydantic\\\\|validate\\\\|sanitize\" /Users/abhinand/projects/ColabSphere --include=\"*.py\" --include=\"*.ts\" --include=\"*.tsx\" ! -path \"*/node_modules/*\" ! -path \"*/venv/*\" ! -path \"*/.git/*\")",
+      "Bash(python -c ' *)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 *)",
+      "Bash(python -m pytest tests/ -v --tb=no -q)",
+      "Bash(curl -s \"http://localhost:8001/api/projects\")",
+      "Bash(xargs cat *)",
+      "Bash(curl -sv \"http://localhost:8001/api/projects?status=open\")",
+      "Bash(curl -s \"http://localhost:8001/api/projects\" -H \"Origin: http://localhost:8080\" -v)",
+      "Bash(curl *)",
+      "Bash(npm run *)",
+      "Bash(grep -rn '$regex\\\\|regex.*:\\\\|where\\\\|filter' /Users/abhinand/projects/ColabSphere/backend/app '--include=*.py')",
+      "Bash(grep -rn '$where\\\\|eval\\\\|mapReduce\\\\|$regex\\\\|$gt\\\\|$lt\\\\|$ne\\\\|$in\\\\|$or\\\\|$and' /Users/abhinand/projects/ColabSphere/backend/src/routes '--include=*.js')",
+      "Bash(grep -rn '$regex' /Users/abhinand/projects/ColabSphere/backend/src/routes '--include=*.js')",
+      "Bash(grep -rn '$regex' /Users/abhinand/projects/ColabSphere/backend/app '--include=*.py')",
+      "Bash(grep -rn '\\\\$regex' /Users/abhinand/projects/ColabSphere/backend/src/routes/)",
+      "Bash(grep -rn '\\\\$regex' /Users/abhinand/projects/ColabSphere/backend/app/)"
     ]
   }
 }

@@ -1,15 +1,15 @@
 """
 FastAPI application entry point.
 """
-import os
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.core.config import settings
+from app.core.rate_limit import limiter, is_test_env
 from app.core.exceptions import (
     ColabSphereException,
     ValidationError,
@@ -19,39 +19,54 @@ from app.core.exceptions import (
     ConflictError,
 )
 from app.db.session import init_db, close_db
+from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.api.routes import (
     users, projects, join_requests, team, chat,
-    dashboard, bookmarks, activity, notifications, leaderboard,
+    dashboard, bookmarks, activity, files, notifications, leaderboard,
 )
 
-
-# Rate limiter
-is_test_env = settings.ENVIRONMENT == "test" or os.getenv("ENVIRONMENT") == "test"
-limiter = Limiter(key_func=get_remote_address, enabled=not is_test_env)
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db(settings.MONGODB_URL)
-    print(f"Connected to MongoDB | CORS origins: {settings.CORS_ORIGINS}")
+    logger.info("Connected to MongoDB | CORS origins: %s", settings.CORS_ORIGINS)
     yield
     await close_db()
 
 
-app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    lifespan=lifespan,
+    # Disable the auto-generated docs in production to reduce attack surface
+    docs_url="/docs" if settings.ENVIRONMENT != "production" else None,
+    redoc_url="/redoc" if settings.ENVIRONMENT != "production" else None,
+    openapi_url="/openapi.json" if settings.ENVIRONMENT != "production" else None,
+)
 
 app.state.limiter = limiter
 if not is_test_env:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+# CORS must be inner so SecurityHeadersMiddleware wraps ALL responses (including preflight)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_origin_regex=settings.CORS_ORIGIN_REGEX,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"],
+    expose_headers=["X-Total-Count"],
+    max_age=600,
 )
+
+# Security headers on every response (added last = outermost wrapper, covers preflight too)
+app.add_middleware(SecurityHeadersMiddleware)
 
 # Routers
 _p = settings.API_V1_STR
@@ -63,6 +78,7 @@ app.include_router(chat.router,          prefix=f"{_p}/projects",      tags=["ch
 app.include_router(dashboard.router,     prefix=f"{_p}/dashboard",     tags=["dashboard"])
 app.include_router(bookmarks.router,     prefix=f"{_p}/bookmarks",     tags=["bookmarks"])
 app.include_router(activity.router,      prefix=f"{_p}/activity",      tags=["activity"])
+app.include_router(files.router,         prefix=f"{_p}",               tags=["files"])
 app.include_router(notifications.router, prefix=f"{_p}/notifications", tags=["notifications"])
 app.include_router(leaderboard.router,   prefix=f"{_p}/leaderboard",   tags=["leaderboard"])
 
@@ -100,7 +116,7 @@ async def conflict_error_handler(request: Request, exc: ConflictError):
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
-    print(f"Unexpected error: {exc}")
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
     return JSONResponse(status_code=500, content={"error": {"message": "Internal server error", "code": "SERVER_ERROR", "details": {}}})
 
 

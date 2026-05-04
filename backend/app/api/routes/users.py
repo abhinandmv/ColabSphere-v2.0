@@ -1,14 +1,20 @@
 """
 User routes for profile management.
 """
-from fastapi import APIRouter, HTTPException, status, Depends
+import logging
+from fastapi import APIRouter, HTTPException, Request, status, Depends
 from app.db.models import User
 from app.api.deps import get_current_user
-from pydantic import BaseModel
+from app.core.rate_limit import limiter
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
 from datetime import datetime
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
+
+_URL_MAX = 500
+_TEXT_MAX = 1000
 
 
 class UserResponse(BaseModel):
@@ -45,16 +51,32 @@ class UserPublic(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    name: Optional[str] = None
-    avatar: Optional[str] = None
-    country: Optional[str] = None
-    timezone: Optional[str] = None
-    skills: Optional[List[str]] = None
-    interests: Optional[List[str]] = None
-    bio: Optional[str] = None
-    github: Optional[str] = None
-    linkedin: Optional[str] = None
+    name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    avatar: Optional[str] = Field(default=None, max_length=_URL_MAX)
+    country: Optional[str] = Field(default=None, max_length=100)
+    timezone: Optional[str] = Field(default=None, max_length=100)
+    skills: Optional[List[str]] = Field(default=None, max_length=50)
+    interests: Optional[List[str]] = Field(default=None, max_length=50)
+    bio: Optional[str] = Field(default=None, max_length=_TEXT_MAX)
+    github: Optional[str] = Field(default=None, max_length=_URL_MAX)
+    linkedin: Optional[str] = Field(default=None, max_length=_URL_MAX)
     onboarding_completed: Optional[bool] = None
+
+    @field_validator("github", "linkedin", "avatar", mode="before")
+    @classmethod
+    def validate_url(cls, v):
+        if v is not None and v != "" and not v.startswith(("http://", "https://")):
+            raise ValueError("Must be a valid URL starting with http:// or https://")
+        return v
+
+    @field_validator("skills", "interests", mode="before")
+    @classmethod
+    def items_max_length(cls, v):
+        if isinstance(v, list):
+            for item in v:
+                if isinstance(item, str) and len(item) > 100:
+                    raise ValueError("Each item must be 100 characters or fewer")
+        return v
 
 
 def _to_response(user: User) -> UserResponse:
@@ -84,7 +106,9 @@ async def get_current_user_profile(current_user: User = Depends(get_current_user
 
 
 @router.put("/me", response_model=UserResponse)
+@limiter.limit("30/minute")
 async def update_current_user_profile(
+    request: Request,
     user_update: UserUpdate,
     current_user: User = Depends(get_current_user),
 ):
@@ -92,7 +116,6 @@ async def update_current_user_profile(
 
     update_data = user_update.model_dump(exclude_unset=True)
 
-    # Award XP for completing onboarding
     was_onboarded = current_user.onboarding_completed
     for field, value in update_data.items():
         setattr(current_user, field, value)
@@ -102,6 +125,7 @@ async def update_current_user_profile(
     else:
         await current_user.save()
 
+    logger.info("Profile updated: user=%s", current_user.id)
     return _to_response(current_user)
 
 

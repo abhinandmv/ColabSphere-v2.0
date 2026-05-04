@@ -7,7 +7,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from beanie import init_beanie
 from app.db.models import (
     User, Project, TeamMember, JoinRequest, ChatMessage,
-    ProjectBookmark, Activity, Notification, XPEvent
+    ProjectBookmark, Activity, Notification, XPEvent, ProjectFile
 )
 
 
@@ -22,7 +22,7 @@ async def init_db(mongodb_url: str):
         database=_client["colabsphere"],
         document_models=[
             User, Project, TeamMember, JoinRequest, ChatMessage,
-            ProjectBookmark, Activity, Notification, XPEvent
+            ProjectBookmark, Activity, Notification, XPEvent, ProjectFile
         ]
     )
 
