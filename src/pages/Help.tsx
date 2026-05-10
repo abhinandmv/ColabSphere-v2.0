@@ -91,7 +91,7 @@ const Help = () => {
                 </p>
                 <a
                   href="mailto:help@colabsphere.dev"
-                  className="text-primary font-medium hover:underline"
+                  className="text-violet-400 font-medium hover:text-violet-300"
                 >
                   help@colabsphere.dev
                 </a>

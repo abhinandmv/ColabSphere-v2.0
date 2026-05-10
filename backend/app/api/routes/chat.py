@@ -12,6 +12,9 @@ from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.core.security import verify_clerk_token
 import jwt as pyjwt
+import asyncio
+import json
+import redis.asyncio as aioredis
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -26,6 +29,51 @@ class SendMessageRequest(BaseModel):
 class ConnectionManager:
     def __init__(self):
         self.active_connections: dict[str, list[WebSocket]] = {}
+        self.redis: Optional[aioredis.Redis] = None
+        self.pubsub: Optional[aioredis.client.PubSub] = None
+        self._listen_task: Optional[asyncio.Task] = None
+
+    async def startup(self):
+        try:
+            self.redis = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+            self.pubsub = self.redis.pubsub()
+            await self.pubsub.subscribe("chat_channel")
+            self._listen_task = asyncio.create_task(self._listen_to_redis())
+            logger.info("ConnectionManager started and subscribed to Redis")
+        except Exception as e:
+            logger.error(f"Failed to start Redis PubSub: {e}")
+            self.redis = None
+
+    async def shutdown(self):
+        if self._listen_task:
+            self._listen_task.cancel()
+            try:
+                await self._listen_task
+            except asyncio.CancelledError:
+                pass
+        if self.pubsub:
+            await self.pubsub.unsubscribe("chat_channel")
+            await self.pubsub.close()
+        if self.redis:
+            await self.redis.aclose()
+        logger.info("ConnectionManager shut down")
+
+    async def _listen_to_redis(self):
+        try:
+            async for message in self.pubsub.listen():
+                if message["type"] == "message":
+                    data = json.loads(message["data"])
+                    project_id = data.get("project_id")
+                    if project_id and project_id in self.active_connections:
+                        for ws in list(self.active_connections[project_id]):
+                            try:
+                                await ws.send_json(data)
+                            except Exception:
+                                self.disconnect(project_id, ws)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:
+            logger.error(f"Redis listener error: {e}")
 
     async def connect(self, project_id: str, ws: WebSocket):
         await ws.accept()
@@ -35,10 +83,23 @@ class ConnectionManager:
         conns = self.active_connections.get(project_id, [])
         try:
             conns.remove(ws)
+            if not conns:
+                del self.active_connections[project_id]
         except ValueError:
             pass
 
     async def broadcast(self, project_id: str, message: dict):
+        message["project_id"] = project_id
+        if self.redis:
+            try:
+                await self.redis.publish("chat_channel", json.dumps(message))
+            except Exception as e:
+                logger.error(f"Failed to publish to Redis: {e}")
+                await self._fallback_broadcast(project_id, message)
+        else:
+            await self._fallback_broadcast(project_id, message)
+
+    async def _fallback_broadcast(self, project_id: str, message: dict):
         for ws in list(self.active_connections.get(project_id, [])):
             try:
                 await ws.send_json(message)

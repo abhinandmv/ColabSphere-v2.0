@@ -1,324 +1,117 @@
 # ColabSphere
 
-> Connect with developers worldwide and build amazing projects together.
+> A high-density, professional collaboration platform designed for technical teams.
 
-ColabSphere is a full-stack collaboration platform for tech enthusiasts to find teammates, post projects, collaborate in real-time, and level up through an XP/leaderboard system. It features a glassmorphic UI, Clerk-powered authentication, MongoDB Atlas for storage, and a FastAPI backend.
-
----
-
-## Features
-
-- **Project Discovery** — browse, filter, and search projects by tech stack, difficulty, and status
-- **Team Collaboration** — send/accept join requests, real-time team chat via WebSocket
-- **XP & Leaderboard** — earn XP for creating projects, joining teams, completing milestones; compete on All Time / Monthly / Weekly leaderboards
-- **Notifications** — real-time bell notifications for join requests, acceptances, and project events
-- **Consensual Project Deletion** — projects can only be deleted when all team members vote to approve
-- **Member Protection** — team members cannot be removed after 3 days of joining
-- **Project Links** — attach GitHub, Figma, Notion, Linear, Vercel, Trello, Slack, Discord, Jira, and custom links to any project
-- **Settings** — change password, manage account, and delete account via Clerk; built-in support contact
+ColabSphere connects developers worldwide to collaborate on projects, build portfolios, and level up through a sophisticated XP architecture. Built with a responsive dual-mode glassmorphic interface, comprehensive team mechanics, and real-time connectivity.
 
 ---
 
-## Tech Stack
+## Technical Architecture
 
-### Frontend
-| Layer | Technology |
-|---|---|
-| Framework | React 18 + TypeScript + Vite |
-| Styling | Tailwind CSS + Shadcn/Radix UI |
-| State | TanStack React Query |
-| Routing | React Router v6 |
-| Auth | Clerk (`@clerk/react`) |
+### Frontend Infrastructure
+- **Core Engine:** React 18 + Vite (TypeScript)
+- **Styling Matrix:** Tailwind CSS with a custom dynamic dual-mode (`zinc` dark / `stone` light) token system
+- **Component Library:** Headless Radix UI + shadcn/ui
+- **State Management:** TanStack React Query
+- **Routing:** React Router v6
+- **Authentication:** Clerk (`@clerk/react`)
 
-### Backend
-| Layer | Technology |
-|---|---|
-| Primary API | FastAPI (Python 3.13) |
-| WebSocket Server | Node.js/Express + WebSocket |
-| Database | MongoDB Atlas (Motor + Beanie ODM) |
-| Auth | Clerk JWT verification via PyJWT + JWKS |
-| Rate Limiting | SlowAPI + Redis |
-| Real-time | WebSocket (Node.js server) |
+### Backend & Services
+- **Primary API:** FastAPI (Python 3.13)
+- **Real-Time Layer:** Node.js/Express + WebSockets
+- **Database:** MongoDB Atlas (Motor + Beanie ODM)
+- **Auth Verification:** Clerk JWT via PyJWT + JWKS
+- **Rate Limiting:** SlowAPI + Redis
 
 ---
 
-## Prerequisites
+## Core Systems
 
-- **Node.js** v18+
-- **Python** 3.11+
-- **Redis** (for rate limiting)
-- A **MongoDB Atlas** account (free tier works)
-- A **Clerk** account (free tier works)
-
-### macOS quick install
-```bash
-brew install node python redis
-brew services start redis
-```
+- **Advanced Project Discovery:** High-performance filtering and search logic by tech stack, difficulty, and status.
+- **Team Dynamics:** Consensual workflows for project deletion, 3-day retention policies for members, and dynamic invite states.
+- **Gamified Progression (XP):** Event-driven XP allocation (creating projects, joining teams, completing milestones) surfacing on realtime leaderboards.
+- **Dual-Mode Aesthetics:** A professional "8x Engineers" aesthetic featuring a high-contrast `zinc-950` dark mode and a warm `stone-50` light mode with dynamic semantic variable injection.
 
 ---
 
-## Setup
+## Environment Setup
 
-### 1. Clone the repository
+### 1. Prerequisites
+- Node.js v18+
+- Python 3.11+
+- Redis (running locally or via Docker)
+- MongoDB Atlas cluster
+- Clerk project configuration
 
-```bash
-git clone https://github.com/your-username/ColabSphere.git
-cd ColabSphere
-```
+### 2. Backend Initialization (FastAPI)
 
-### 2. Backend
-
-#### FastAPI Backend (Primary API)
 ```bash
 cd backend
-
-# Create and activate virtual environment
 python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# Install dependencies
+source venv/bin/activate
 pip install -r requirements.txt
-
-# Configure environment
 cp .env.example .env
 ```
 
-Edit `backend/.env`:
-
-| Variable | Description |
-|---|---|
-| `MONGODB_URL` | MongoDB Atlas connection string (`mongodb+srv://...`) |
-| `CLERK_PUBLISHABLE_KEY` | From Clerk Dashboard → API Keys |
-| `CLERK_JWKS_URL` | From Clerk Dashboard → API Keys → Advanced → JWKS URL |
-| `CORS_ORIGINS` | Comma-separated allowed origins (e.g. `http://localhost:5173`) |
-| `REDIS_URL` | Redis connection string (default: `redis://localhost:6379/0`) |
-| `ENVIRONMENT` | `development` \| `production` |
-
-```bash
-# Start the FastAPI backend (from backend/ with venv active)
-uvicorn app.main:app --reload --port 8001
+**Required `.env` Variables:**
+```ini
+MONGODB_URL="mongodb+srv://..."
+CLERK_PUBLISHABLE_KEY="pk_..."
+CLERK_JWKS_URL="https://.../.well-known/jwks.json"
+CORS_ORIGINS="http://localhost:5173"
+REDIS_URL="redis://localhost:6379/0"
+ENVIRONMENT="development"
 ```
 
-API available at `http://localhost:8001` · Docs at `http://localhost:8001/docs`
+```bash
+# Initialize API
+uvicorn app.main:app --reload --port 8001
+```
+*API Reference available at `http://localhost:8001/docs`*
 
-#### Node.js WebSocket Server (Optional - for real-time chat)
+### 3. Real-Time Layer (Node.js)
+
 ```bash
 cd backend/src
-
-# Install Node.js dependencies
 npm install
-
-# Start WebSocket server
 node app.js
 ```
 
-WebSocket server runs on port 8001 (same as FastAPI in production)
-
-### 3. Frontend
+### 4. Frontend Client
 
 ```bash
-# From the project root
+# From repository root
 cp .env.example .env.local
 ```
 
-Edit `.env.local`:
-
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | Backend API URL (e.g. `http://localhost:8001/api`) |
-| `VITE_CLERK_PUBLISHABLE_KEY` | From Clerk Dashboard → API Keys → Publishable key |
+**Required `.env.local` Variables:**
+```ini
+VITE_API_URL="http://localhost:8001/api"
+VITE_CLERK_PUBLISHABLE_KEY="pk_..."
+```
 
 ```bash
 npm install
 npm run dev
 ```
-
-App available at `http://localhost:5173`
-
----
-
-## Project Structure
-
-```
-ColabSphere/
-├── src/                        # React frontend
-│   ├── components/
-│   │   ├── layout/             # Header, Footer
-│   │   ├── notifications/      # NotificationDropdown
-│   │   ├── onboarding/         # OnboardingWizard
-│   │   └── ui/                 # Shadcn components
-│   ├── contexts/
-│   │   └── AuthContext.tsx     # Clerk wrapper, syncs backend user
-│   ├── lib/
-│   │   ├── api.ts              # API client (token-injected)
-│   │   ├── types.ts            # TypeScript interfaces
-│   │   └── transformers.ts     # snake_case ↔ camelCase helpers
-│   └── pages/                  # All route pages
-│
-├── backend/
-│   ├── app/                    # FastAPI backend
-│   │   ├── api/routes/         # FastAPI route handlers
-│   │   ├── core/               # Config, security, XP engine
-│   │   └── db/                 # Beanie models, Motor session
-│   └── src/                    # Node.js WebSocket server
-│       ├── db/                 # MongoDB models
-│       ├── middleware/         # Auth, error handling
-│       └── routes/             # Express routes
-│
-├── .env.example                # Frontend env template
-├── backend/.env.example        # FastAPI backend env template
-├── railway.toml                # Railway deployment config
-├── nixpacks.toml              # Build configuration
-└── DEPLOYMENT.md              # Detailed deployment guide
-```
+*Client available at `http://localhost:5173`*
 
 ---
 
-## XP System
+## Deployment Strategy
 
-| Action | XP Earned |
-|---|---|
-| Create a project | +20 |
-| Join a team | +15 |
-| Accept a join request | +10 |
-| Upload a file | +5 |
-| Complete onboarding | +25 |
-| Every 10 messages sent | +5 |
-| Complete a project | +100 |
+ColabSphere is optimized for distributed PaaS environments.
 
-**Levels:** Rookie (0) → Builder (100) → Collaborator (300) → Architect (600) → Legend (1000+)
+**Recommended Topology:**
+- **Frontend:** Vercel (zero-config Vite deployment)
+- **Primary API + WebSockets:** Railway or Render
+- **Database:** MongoDB Atlas
+- **Cache:** Upstash Redis or Railway Redis Plugin
 
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m "Add your feature"`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
-
-Please open an issue first for major changes.
-
----
-
-## Deployment
-
-### Quick Deploy Options
-
-#### Option 1: Railway (All-in-One) - $5-10/month
-```bash
-# Install Railway CLI
-npm i -g @railway/cli
-
-# Deploy backend
-cd backend
-railway init
-railway add --plugin redis
-railway up
-
-# Deploy frontend
-cd ..
-railway init
-railway up
-```
-
-#### Option 2: Railway + Vercel - $5/month
-- **Frontend**: Vercel (free tier)
-- **Backend**: Railway ($5/month)
-- **Database**: MongoDB Atlas (free tier)
-
-```bash
-# Deploy frontend to Vercel
-npm i -g vercel
-vercel
-
-# Deploy backend to Railway
-cd backend
-railway init
-railway add --plugin redis
-railway up
-```
-
-### Environment Variables
-
-#### Backend (.env)
-```
-MONGODB_URL=mongodb+srv://...
-CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_JWKS_URL=https://your-app.clerk.accounts.dev/.well-known/jwks.json
-CORS_ORIGINS=https://your-frontend-url.com
-ENVIRONMENT=production
-REDIS_URL=redis://redis.railway.internal:6379
-```
-
-#### Frontend (.env.local)
-```
-VITE_API_URL=https://your-backend.railway.app/api
-VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
-```
-
-### Deployment Files
-- `railway.toml` - Railway configuration
-- `nixpacks.toml` - Build configuration
-- `DEPLOYMENT.md` - Detailed deployment guide
-
----
-
-## Development
-
-### Running Tests
-```bash
-# Backend tests
-cd backend
-pytest
-
-# Frontend tests (when added)
-npm test
-```
-
-### Code Quality
-```bash
-# Lint frontend
-npm run lint
-
-# Type checking
-npx tsc --noEmit
-```
-
----
-
-## Project Health
-
-### Strengths
-- Modern tech stack with TypeScript + FastAPI
-- Clean architecture with separation of concerns
-- Real-time features with WebSocket support
-- Comprehensive authentication with Clerk
-- Well-structured database models
-
-### Areas for Improvement
-- Add comprehensive test coverage
-- Implement input validation and sanitization
-- Add rate limiting for WebSocket connections
-- Implement caching layer for performance
-- Add monitoring and logging
-
----
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m "Add your feature"`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
-
-Please open an issue first for major changes.
+For detailed production configurations, reference the `railway.toml` and `nixpacks.toml` deployment specifications in the repository root.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.

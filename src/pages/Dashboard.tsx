@@ -26,23 +26,23 @@ const transformActivityToFrontend = (item: IActivityItem): Activity => {
   switch (item.type) {
     case "project_created":
       icon = Plus;
-      iconColor = "bg-blue-500";
+      iconColor = "bg-blue-100 text-blue-700 dark:bg-blue-900/80 dark:text-blue-300";
       break;
     case "user_joined":
       icon = User;
-      iconColor = "bg-green-500";
+      iconColor = "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-300";
       break;
-    case "project_permission": // e.g. member added
+    case "project_permission":
       icon = CheckCircle;
-      iconColor = "bg-purple-500";
+      iconColor = "bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-300";
       break;
     case "file_uploaded":
       icon = Upload;
-      iconColor = "bg-orange-500";
+      iconColor = "bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-300";
       break;
     default:
       icon = FileText;
-      iconColor = "bg-gray-500";
+      iconColor = "bg-muted text-muted-foreground dark:bg-zinc-800 dark:text-zinc-400";
   }
 
   return {
@@ -173,7 +173,7 @@ const Dashboard = () => {
             <h2 className="text-xl font-semibold">Your Projects</h2>
             <Link
               to="/my-projects"
-              className="text-sm text-primary hover:underline group flex items-center gap-1"
+              className="text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 group flex items-center gap-1"
             >
               View all
               <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
@@ -219,7 +219,7 @@ const Dashboard = () => {
                     </p>
                     <Link
                       to={`/projects/${project.id}`}
-                      className="text-sm text-primary hover:underline group flex items-center gap-1"
+                      className="text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 group flex items-center gap-1"
                     >
                       Open Project
                       <span className="inline-block transition-transform group-hover:translate-x-1">→</span>

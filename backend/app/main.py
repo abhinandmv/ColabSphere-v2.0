@@ -35,8 +35,10 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db(settings.MONGODB_URL)
+    await chat.manager.startup()
     logger.info("Connected to MongoDB | CORS origins: %s", settings.CORS_ORIGINS)
     yield
+    await chat.manager.shutdown()
     await close_db()
 
 

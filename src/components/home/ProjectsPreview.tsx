@@ -80,7 +80,7 @@ const ProjectsPreview = () => {
   const ctaReveal = useScrollReveal();
 
   return (
-      <section className="py-20 md:py-28 bg-background border-t border-border">
+      <section className="py-20 md:py-28 bg-background border-t border-border dark:border-zinc-800">
         <div className="container">
           {/* Section Header */}
           <div
@@ -130,12 +130,12 @@ const ProjectsPreview = () => {
             <p className="text-muted-foreground mb-4">
               Have an idea of your own?
             </p>
-            <button className="btn-gradient inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium h-11 px-8 hover-lift animate-glow-pulse">
-              <Link to="/signup" className="flex items-center gap-2">
+            <Link to="/signup">
+              <Button variant="gradient" className="inline-flex items-center gap-2 hover-lift animate-glow-pulse">
                 Create Your Own Project
                 <ArrowRight className="h-5 w-5" />
-              </Link>
-            </button>
+              </Button>
+            </Link>
           </div>
         </div>
       </section>

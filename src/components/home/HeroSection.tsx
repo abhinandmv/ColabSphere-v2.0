@@ -58,15 +58,15 @@ const HeroSection = () => {
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-fade-in-up" style={{ animationDelay: '0.25s' }}>
             <Link to="/signup">
-              <button className="btn-gradient flex items-center gap-2 text-lg group animate-glow-pulse">
+              <Button variant="gradient" size="lg" className="text-base group animate-glow-pulse hover-lift">
                 Get Started Free
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </button>
+              </Button>
             </Link>
 
-            <Button variant="outline" size="lg" className="border-2 hover:bg-secondary hover-lift" asChild>
+            <Button variant="outline" size="lg" className="hover-lift" asChild>
               <Link to="/projects" className="flex items-center gap-2">
-                <Zap className="h-4 w-4" />
+                <Zap className="h-4 w-4 text-violet-600 dark:text-violet-400" />
                 Browse Projects
               </Link>
             </Button>
