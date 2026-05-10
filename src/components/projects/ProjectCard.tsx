@@ -26,23 +26,23 @@ interface ProjectCardProps {
 }
 
 const difficultyColors = {
-  beginner: "bg-success/10 text-success border-success/20",
-  intermediate: "bg-warning/10 text-warning border-warning/20",
-  advanced: "bg-destructive/10 text-destructive border-destructive/20",
+  beginner:     "bg-emerald-950/60 text-emerald-400 border-emerald-800/50",
+  intermediate: "bg-amber-950/60 text-amber-400 border-amber-800/50",
+  advanced:     "bg-red-950/60 text-red-400 border-red-800/50",
 };
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-2 hover-shine overflow-visible">
+    <article className="group relative flex flex-col rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 shadow-[0_2px_8px_0_rgb(0_0_0/0.05)] dark:shadow-[0_2px_8px_0_rgb(0_0_0/0.5)] transition-all duration-300 hover:shadow-[0_8px_24px_-4px_rgb(0_0_0/0.1)] dark:hover:shadow-[0_8px_24px_-4px_rgb(0_0_0/0.6)] hover:-translate-y-2 hover:border-border/80 hover-shine overflow-visible">
       {/* Animated top accent line — only visible on hover */}
       <div className="absolute top-0 left-4 right-4 h-0.5 rounded-full overflow-hidden">
-        <div className="h-full w-0 bg-primary/80 transition-all duration-500 ease-out group-hover:w-full" />
+        <div className="h-full w-0 bg-gradient-to-r from-violet-500 to-blue-500 transition-all duration-500 ease-out group-hover:w-full" />
       </div>
 
       {/* Beginner Friendly Badge */}
       {project.isBeginnerFriendly && (
         <div className="absolute -top-3 left-4 z-10">
-          <Badge className="bg-success text-success-foreground shadow-md transition-transform duration-300 group-hover:scale-105">
+          <Badge className="bg-emerald-950/70 text-emerald-400 border border-emerald-800/50 shadow-md transition-transform duration-300 group-hover:scale-105">
             ✨ Beginner Friendly
           </Badge>
         </div>
@@ -57,7 +57,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
           <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
             <Avatar className="h-5 w-5 transition-transform duration-300 group-hover:scale-110">
               <AvatarImage src={project.owner.avatar} />
-              <AvatarFallback className="text-xs bg-primary/10 text-primary">
+              <AvatarFallback className="text-xs bg-muted text-muted-foreground">
                 {project.owner.name.charAt(0)}
               </AvatarFallback>
             </Avatar>
@@ -104,7 +104,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
         </p>
         <div className="flex flex-wrap gap-1.5">
           {project.rolesNeeded.map((role) => (
-            <Badge key={role} className="bg-primary/10 text-primary border-0 text-xs transition-all duration-200 hover:bg-primary/20">
+            <Badge key={role} className="bg-violet-950/60 text-violet-300 border border-violet-800/50 text-xs transition-all duration-200 hover:bg-violet-950/80">
               {role}
             </Badge>
           ))}

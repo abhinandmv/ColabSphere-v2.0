@@ -62,7 +62,7 @@ const Blog = () => {
                   <p className="text-muted-foreground text-sm flex-1 mb-4">{post.excerpt}</p>
                   <a
                     href="#"
-                    className="text-sm font-medium text-primary hover:underline self-start"
+                    className="text-sm font-medium text-violet-400 hover:text-violet-300 self-start"
                   >
                     Read More →
                   </a>

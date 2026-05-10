@@ -12,7 +12,7 @@ const stats = [
 const communityLinks = [
   {
     icon: MessageSquare,
-    color: "bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400",
+    color: "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-400",
     title: "Discord Server",
     description:
       "Jump into real-time conversations with developers building cool things. Ask questions, share progress, and find teammates.",
@@ -20,7 +20,7 @@ const communityLinks = [
   },
   {
     icon: Github,
-    color: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
+    color: "bg-muted text-muted-foreground dark:bg-zinc-800 dark:text-zinc-300",
     title: "GitHub Discussions",
     description:
       "Follow our open source repositories, contribute to the platform itself, and collaborate in the open.",
@@ -28,7 +28,7 @@ const communityLinks = [
   },
   {
     icon: Trophy,
-    color: "bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-500",
+    color: "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400",
     title: "Weekly Showcases",
     description:
       "Every Friday the community gathers to share what they've shipped. Get feedback, give encouragement, and celebrate progress.",
@@ -74,7 +74,7 @@ const Community = () => {
                   <p className="text-muted-foreground text-sm flex-1 mb-4">{item.description}</p>
                   <a
                     href="#"
-                    className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                    className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-muted-foreground shadow-sm hover:bg-muted hover:text-foreground hover:border-border/80 transition-colors"
                   >
                     {item.cta}
                   </a>

@@ -6,7 +6,7 @@ const Footer = () => {
   const footerReveal = useScrollReveal({ threshold: 0.1 });
 
   return (
-    <footer className="border-t border-border bg-card py-12 md:py-16">
+    <footer className="border-t border-border bg-card/50 dark:bg-zinc-900/50 py-12 md:py-16">
       <div className="container">
         <div
           ref={footerReveal.ref}
@@ -15,8 +15,8 @@ const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-                <Users className="h-5 w-5 text-primary-foreground" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 shadow-[0_0_12px_-2px_hsl(270_80%_65%/0.4)]">
+                <Users className="h-5 w-5 text-white" />
               </div>
               <span className="font-display text-xl font-bold text-foreground">
                 ColabSphere

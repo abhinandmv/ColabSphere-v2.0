@@ -26,14 +26,14 @@ const Notifications = React.lazy(() => import("./pages/Notifications"));
 const Settings      = React.lazy(() => import("./pages/Settings"));
 const HowItWorks    = React.lazy(() => import("./pages/HowItWorks"));
 const About         = React.lazy(() => import("./pages/About"));
-const Pricing        = React.lazy(() => import("./pages/Pricing"));
-const Blog           = React.lazy(() => import("./pages/Blog"));
-const Guides         = React.lazy(() => import("./pages/Guides"));
-const Community      = React.lazy(() => import("./pages/Community"));
-const Help           = React.lazy(() => import("./pages/Help"));
-const Contact        = React.lazy(() => import("./pages/Contact"));
-const Privacy        = React.lazy(() => import("./pages/Privacy"));
-const Terms          = React.lazy(() => import("./pages/Terms"));
+const Pricing       = React.lazy(() => import("./pages/Pricing"));
+const Blog          = React.lazy(() => import("./pages/Blog"));
+const Guides        = React.lazy(() => import("./pages/Guides"));
+const Community     = React.lazy(() => import("./pages/Community"));
+const Help          = React.lazy(() => import("./pages/Help"));
+const Contact       = React.lazy(() => import("./pages/Contact"));
+const Privacy       = React.lazy(() => import("./pages/Privacy"));
+const Terms         = React.lazy(() => import("./pages/Terms"));
 const SuccessStories = React.lazy(() => import("./pages/SuccessStories"));
 const NotFound      = React.lazy(() => import("./pages/NotFound"));
 
@@ -56,71 +56,152 @@ const PageLoader = () => (
   </div>
 );
 
+/** Shown when VITE_CLERK_PUBLISHABLE_KEY is missing or still the placeholder */
+const SetupScreen = () => (
+  <div style={{
+    minHeight: '100vh',
+    background: '#09090b',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontFamily: 'Inter, system-ui, sans-serif',
+    color: '#f4f4f5',
+    padding: '2rem',
+    gap: '1rem',
+    textAlign: 'center',
+  }}>
+    <div style={{ fontSize: '2.5rem', fontWeight: 800, letterSpacing: '-0.04em' }}>
+      ColabSphere
+    </div>
+    <div style={{
+      background: '#18181b',
+      border: '1px solid #3f3f46',
+      borderRadius: '0.75rem',
+      padding: '1.5rem 2rem',
+      maxWidth: '540px',
+      textAlign: 'left',
+    }}>
+      <p style={{ color: '#f87171', fontWeight: 600, marginBottom: '0.75rem' }}>
+        ⚠️ Missing Clerk API Key
+      </p>
+      <p style={{ color: '#a1a1aa', fontSize: '0.9rem', lineHeight: 1.7 }}>
+        Open <code style={{ color: '#c4b5fd' }}>.env.local</code> in the project root
+        and replace <code style={{ color: '#c4b5fd' }}>VITE_CLERK_PUBLISHABLE_KEY</code> with
+        your real publishable key from{' '}
+        <a href="https://dashboard.clerk.com" target="_blank" rel="noreferrer"
+          style={{ color: '#818cf8' }}>dashboard.clerk.com</a>.
+        Then restart the dev server (<code style={{ color: '#c4b5fd' }}>npm run dev</code>).
+      </p>
+      <pre style={{
+        marginTop: '1rem',
+        background: '#09090b',
+        border: '1px solid #27272a',
+        borderRadius: '0.5rem',
+        padding: '0.75rem 1rem',
+        fontSize: '0.8rem',
+        color: '#86efac',
+        overflowX: 'auto',
+      }}>
+        {`# .env.local\nVITE_CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxx`}
+      </pre>
+    </div>
+  </div>
+);
+
 const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string;
 
-const App = () => (
-  <ClerkProvider 
-    publishableKey={CLERK_KEY}
-    appearance={{
-      baseTheme: undefined,
-      variables: {
-        colorPrimary: 'hsl(var(--primary))',
-        colorBackground: 'hsl(var(--card))',
-        colorText: 'hsl(var(--foreground))',
-      },
-      elements: {
-        rootBox: 'bg-transparent',
-        card: 'bg-card border border-border text-foreground shadow-md',
-        formButtonPrimary: 'bg-primary text-primary-foreground hover:opacity-90',
-        formFieldInput: 'bg-background border border-input text-foreground',
-        footerActionLink: 'text-muted-foreground hover:text-foreground',
-      }
-    }}
-  >
-    <TokenBridge />
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  <Route path="/"                  element={<Index />} />
-                  <Route path="/login"             element={<Login />} />
-                  <Route path="/signup"            element={<Signup />} />
-                  <Route path="/dashboard"         element={<Dashboard />} />
-                  <Route path="/profile"           element={<Profile />} />
-                  <Route path="/my-projects"       element={<MyProjects />} />
-                  <Route path="/saved-projects"    element={<SavedProjects />} />
-                  <Route path="/projects"          element={<Projects />} />
-                  <Route path="/projects/new"      element={<CreateProject />} />
-                  <Route path="/projects/:id"      element={<ProjectDetail />} />
-                  <Route path="/projects/:id/chat" element={<TeamChat />} />
-                  <Route path="/leaderboard"       element={<Leaderboard />} />
-                  <Route path="/notifications"     element={<Notifications />} />
-                  <Route path="/settings/*"        element={<Settings />} />
-                  <Route path="/how-it-works"      element={<HowItWorks />} />
-                  <Route path="/about"             element={<About />} />
-                  <Route path="/pricing"          element={<Pricing />} />
-                  <Route path="/blog"             element={<Blog />} />
-                  <Route path="/guides"           element={<Guides />} />
-                  <Route path="/community"        element={<Community />} />
-                  <Route path="/help"             element={<Help />} />
-                  <Route path="/contact"          element={<Contact />} />
-                  <Route path="/privacy"          element={<Privacy />} />
-                  <Route path="/terms"            element={<Terms />} />
-                  <Route path="/success-stories"  element={<SuccessStories />} />
-                  <Route path="*"                  element={<NotFound />} />
-                </Routes>
-              </Suspense>
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
-  </ClerkProvider>
-);
+const isMissingKey =
+  !CLERK_KEY ||
+  CLERK_KEY === 'pk_test_placeholder_replace_me' ||
+  CLERK_KEY.includes('your_clerk') ||
+  CLERK_KEY.includes('placeholder');
+
+const App = () => {
+  if (isMissingKey) {
+    return <SetupScreen />;
+  }
+
+  return (
+    <ClerkProvider
+      publishableKey={CLERK_KEY}
+      appearance={{
+        baseTheme: undefined,
+        variables: {
+          colorPrimary: '#7c3aed', // violet-600
+          borderRadius: '0.625rem',
+          fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+        },
+        elements: {
+          rootBox: 'bg-transparent',
+          card: 'bg-card backdrop-blur-xl border border-border text-card-foreground shadow-xl',
+          formButtonPrimary: 'bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold hover:from-violet-500 hover:to-blue-500 transition-all border-0',
+          formButtonSecondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition-all',
+          formFieldInput: 'bg-input border border-border text-foreground placeholder:text-muted-foreground rounded-lg',
+          formFieldLabel: 'text-foreground font-medium',
+          footerActionLink: 'text-violet-500 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-300 font-medium',
+          footerActionText: 'text-muted-foreground',
+          socialButtonsBlockButton: 'bg-secondary border border-border text-secondary-foreground hover:bg-secondary/80 transition-all',
+          socialButtonsBlockButtonText: 'text-secondary-foreground font-medium',
+          dividerLine: 'bg-border',
+          dividerText: 'text-muted-foreground',
+          headerTitle: 'text-foreground font-bold',
+          headerSubtitle: 'text-muted-foreground',
+          identityPreviewText: 'text-foreground',
+          identityPreviewEditButton: 'text-violet-500 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-300',
+        },
+      }}
+    >
+      <TokenBridge />
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        storageKey="colabsphere-theme"
+        disableTransitionOnChange
+      >
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Sonner />
+              <BrowserRouter>
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    <Route path="/"                  element={<Index />} />
+                    <Route path="/login"             element={<Login />} />
+                    <Route path="/signup"            element={<Signup />} />
+                    <Route path="/dashboard"         element={<Dashboard />} />
+                    <Route path="/profile"           element={<Profile />} />
+                    <Route path="/my-projects"       element={<MyProjects />} />
+                    <Route path="/saved-projects"    element={<SavedProjects />} />
+                    <Route path="/projects"          element={<Projects />} />
+                    <Route path="/projects/new"      element={<CreateProject />} />
+                    <Route path="/projects/:id"      element={<ProjectDetail />} />
+                    <Route path="/projects/:id/chat" element={<TeamChat />} />
+                    <Route path="/leaderboard"       element={<Leaderboard />} />
+                    <Route path="/notifications"     element={<Notifications />} />
+                    <Route path="/settings/*"        element={<Settings />} />
+                    <Route path="/how-it-works"      element={<HowItWorks />} />
+                    <Route path="/about"             element={<About />} />
+                    <Route path="/pricing"           element={<Pricing />} />
+                    <Route path="/blog"              element={<Blog />} />
+                    <Route path="/guides"            element={<Guides />} />
+                    <Route path="/community"         element={<Community />} />
+                    <Route path="/help"              element={<Help />} />
+                    <Route path="/contact"           element={<Contact />} />
+                    <Route path="/privacy"           element={<Privacy />} />
+                    <Route path="/terms"             element={<Terms />} />
+                    <Route path="/success-stories"   element={<SuccessStories />} />
+                    <Route path="*"                  element={<NotFound />} />
+                  </Routes>
+                </Suspense>
+              </BrowserRouter>
+            </TooltipProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </ClerkProvider>
+  );
+};
 
 export default App;

@@ -31,12 +31,12 @@ const FeaturesSection = () => {
   const gridReveal = useStaggerReveal({ staggerDelay: 120 });
 
   return (
-    <section className="py-24 md:py-32 bg-secondary/30 relative">
+    <section className="py-24 md:py-32 bg-background/60 dark:bg-zinc-950/60 relative">
       {/* Animated grid background */}
       <GridBackground />
 
       {/* Subtle background pattern */}
-      <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--muted-foreground)/0.1)_1px,transparent_1px)] [background-size:20px_20px] opacity-50 dark:opacity-30" />
+      <div className="absolute inset-0 bg-[radial-gradient(hsl(0_0%_100%/0.03)_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
       <div className="container relative">
         {/* Section Header */}
@@ -70,13 +70,13 @@ const FeaturesSection = () => {
               {/* Card */}
               <div className="card-premium p-8 h-full relative overflow-hidden hover-shine">
                 {/* Step Number */}
-                <div className="absolute -top-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-lg transition-transform group-hover:scale-110 group-hover:rotate-12">
+                <div className="absolute -top-2 -right-2 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white text-sm font-bold shadow-[0_0_16px_-2px_hsl(270_80%_65%/0.5)] transition-transform group-hover:scale-110 group-hover:rotate-12">
                   {index + 1}
                 </div>
 
                 {/* Icon */}
-                <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary transition-all duration-300 group-hover:bg-primary/10 group-hover:scale-110">
-                  <feature.icon className="h-7 w-7 text-foreground transition-colors group-hover:text-primary" />
+                <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary dark:bg-zinc-800 transition-all duration-300 group-hover:bg-violet-100 dark:group-hover:bg-violet-950/60 group-hover:scale-110">
+                  <feature.icon className="h-7 w-7 text-foreground transition-colors group-hover:text-violet-600 dark:group-hover:text-violet-300" />
                 </div>
 
                 {/* Content */}
@@ -88,7 +88,7 @@ const FeaturesSection = () => {
                 </p>
 
                 {/* Bottom border animation on hover */}
-                <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-primary transition-all duration-500 group-hover:w-full" />
+                <div className="absolute bottom-0 left-0 h-0.5 w-0 bg-gradient-to-r from-violet-500 to-blue-500 transition-all duration-500 group-hover:w-full" />
               </div>
             </MagneticCard>
           ))}

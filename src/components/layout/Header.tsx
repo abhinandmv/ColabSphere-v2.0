@@ -34,14 +34,14 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 dark:bg-zinc-950/80 backdrop-blur-xl">
       <div className="container flex h-16 items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary shadow-md transition-all duration-300 group-hover:scale-110 group-hover:rotate-6 group-hover:shadow-lg">
-            <Users className="h-5 w-5 text-primary-foreground" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-blue-600 shadow-[0_0_16px_-2px_hsl(270_80%_65%/0.5)] transition-all duration-300 group-hover:scale-110 group-hover:rotate-6">
+            <Users className="h-5 w-5 text-white" />
           </div>
-          <span className="font-display text-xl font-bold text-foreground transition-colors group-hover:text-primary">
+          <span className="font-display text-xl font-bold text-foreground transition-colors group-hover:text-violet-500 dark:group-hover:text-violet-300">
             ColabSphere
           </span>
         </Link>
@@ -173,12 +173,12 @@ const Header = () => {
           ) : (
             <>
               <Link to="/login">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
                   Log In
                 </Button>
               </Link>
               <Link to="/signup">
-                <Button size="sm">Get Started</Button>
+                <Button variant="gradient" size="sm">Get Started</Button>
               </Link>
             </>
           )}
@@ -198,11 +198,11 @@ const Header = () => {
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background/95 backdrop-blur-lg animate-fade-in-down">
+        <div className="md:hidden border-t border-border bg-background/95 dark:bg-zinc-950/95 backdrop-blur-xl animate-fade-in-down">
           <nav className="container py-6 flex flex-col gap-2">
             <Link
               to="/projects"
-              className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+              className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
               onClick={() => setIsMenuOpen(false)}
             >
               Browse Projects
@@ -212,7 +212,7 @@ const Header = () => {
               <>
                 <Link
                   to="/dashboard"
-                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Dashboard
@@ -220,7 +220,7 @@ const Header = () => {
 
                 <Link
                   to="/my-projects"
-                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   My Projects
@@ -228,7 +228,7 @@ const Header = () => {
 
                 <Link
                   to="/saved-projects"
-                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Saved Projects
@@ -240,14 +240,14 @@ const Header = () => {
               <>
                 <Link
                   to="/how-it-works"
-                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   How It Works
                 </Link>
                 <Link
                   to="/about"
-                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 py-3 px-4 rounded-lg transition-colors"
+                  className="text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted py-3 px-4 rounded-lg transition-colors"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   About
@@ -300,7 +300,7 @@ const Header = () => {
                     to="/signup"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    <Button className="w-full h-12 text-base" size="lg">
+                    <Button variant="gradient" className="w-full h-12 text-base" size="lg">
                       Get Started
                     </Button>
                   </Link>
