@@ -4,7 +4,6 @@ import Header from "@/components/layout/Header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
   ArrowLeft,
@@ -192,7 +191,7 @@ const TeamChat = () => {
 
       <main className="flex-1 container py-6 flex gap-6 max-w-6xl">
         {/* Chat Area */}
-        <div className="flex-1 flex flex-col bg-card rounded-xl border border-border overflow-hidden">
+        <div className="flex-1 flex flex-col bg-card rounded-sm border border-border overflow-hidden">
           {/* Chat Header */}
           <div className="p-4 border-b border-border flex items-center gap-4">
             <Link
@@ -242,10 +241,10 @@ const TeamChat = () => {
                           </span>
                         </div>
                         <div
-                          className={`rounded-2xl px-4 py-2 ${
+                          className={`px-4 py-3 border border-border rounded-sm ${
                             isOwnMessage
-                              ? "bg-primary text-primary-foreground rounded-br-md"
-                              : "bg-muted rounded-bl-md"
+                              ? "bg-foreground text-background"
+                              : "bg-muted"
                           } ${isSendingMessage ? "opacity-60" : ""}`}
                         >
                           <p className="text-sm whitespace-pre-wrap">{message.content}</p>
@@ -269,9 +268,9 @@ const TeamChat = () => {
                 className="flex-1"
                 disabled={isSending}
               />
-              <Button type="submit" disabled={!newMessage.trim() || isSending}>
+              <button type="submit" disabled={!newMessage.trim() || isSending} className="btn-editorial p-3">
                 <Send className="h-4 w-4" />
-              </Button>
+              </button>
             </div>
           </form>
         </div>
@@ -279,14 +278,12 @@ const TeamChat = () => {
         {/* Sidebar */}
         <div className="hidden lg:flex flex-col gap-4 w-72">
           {/* Team Members */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                Team Members
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
+          <div className="panel p-5">
+            <div className="mb-4 flex items-center gap-2 font-semibold text-sm">
+              <Users className="h-4 w-4" />
+              Team Members
+            </div>
+            <div className="space-y-3">
               {teamMembers.map((member) => (
                 <div key={member.userId} className="flex items-center gap-3">
                   <Avatar className="h-8 w-8">
@@ -300,24 +297,22 @@ const TeamChat = () => {
                   </div>
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Pinned Links */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-sm flex items-center gap-2">
-                <LinkIcon className="h-4 w-4" />
-                Pinned Links
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
+          <div className="panel p-5">
+            <div className="mb-4 flex items-center gap-2 font-semibold text-sm">
+              <LinkIcon className="h-4 w-4" />
+              Pinned Links
+            </div>
+            <div className="space-y-2">
               {project.externalLinks.github && (
                 <a
                   href={project.externalLinks.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-lg hover:bg-muted"
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-sm hover:bg-muted"
                 >
                   <Github className="h-4 w-4" />
                   GitHub Repository
@@ -329,7 +324,7 @@ const TeamChat = () => {
                   href={project.externalLinks.figma}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-lg hover:bg-muted"
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-sm hover:bg-muted"
                 >
                   <Figma className="h-4 w-4" />
                   Figma Designs
@@ -341,7 +336,7 @@ const TeamChat = () => {
                   href={project.externalLinks.docs}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-lg hover:bg-muted"
+                  className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors p-2 rounded-sm hover:bg-muted"
                 >
                   <FileText className="h-4 w-4" />
                   Documentation
@@ -353,8 +348,8 @@ const TeamChat = () => {
                   No links added yet
                 </p>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </main>
     </div>

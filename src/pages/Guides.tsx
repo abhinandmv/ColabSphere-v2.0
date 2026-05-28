@@ -1,6 +1,5 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Card, CardContent } from "@/components/ui/card";
 import { MessageSquare, GitFork, Target, Users } from "lucide-react";
 
 const guides = [
@@ -42,7 +41,7 @@ const Guides = () => {
       <main className="flex-1 container py-16">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="text-4xl font-display font-bold mb-4">Collaboration Guides</h1>
+            <h1 className="editorial-heading text-5xl mb-4">Collaboration Guides</h1>
             <p className="text-xl text-muted-foreground">
               Everything you need to know to collaborate effectively
             </p>
@@ -50,21 +49,17 @@ const Guides = () => {
 
           <div className="grid gap-6 md:grid-cols-2">
             {guides.map((guide) => (
-              <Card key={guide.title}>
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-lg flex-shrink-0 ${guide.color}`}
-                    >
-                      <guide.icon className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">{guide.title}</h3>
-                      <p className="text-muted-foreground text-sm">{guide.description}</p>
-                    </div>
+              <div key={guide.title} className="panel p-6">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-sm bg-foreground/5 flex-shrink-0">
+                    <guide.icon className="h-5 w-5 text-foreground" />
                   </div>
-                </CardContent>
-              </Card>
+                  <div>
+                    <h3 className="font-semibold text-lg mb-2">{guide.title}</h3>
+                    <p className="text-muted-foreground text-sm">{guide.description}</p>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         </div>

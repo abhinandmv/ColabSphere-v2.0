@@ -61,10 +61,10 @@ export default function Notifications() {
       <main className="flex-1 container py-10 max-w-2xl">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <Bell className="h-6 w-6 text-primary animate-bounce-subtle" />
+            <Bell className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-bold">Notifications</h1>
             {unreadCount > 0 && (
-              <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-xs pulse-dot">
+              <Badge variant="destructive" className="rounded-full px-2 py-0.5 text-xs">
                 {unreadCount}
               </Badge>
             )}
@@ -89,21 +89,21 @@ export default function Notifications() {
             ))}
           </div>
         ) : notifications.length === 0 ? (
-          <Card>
+          <Card className="panel">
             <CardContent className="py-16 text-center">
               <Bell className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
               <p className="text-muted-foreground">No notifications yet.</p>
             </CardContent>
           </Card>
         ) : (
-          <div ref={listReveal.ref} className="space-y-2">
+          <div ref={listReveal.ref} className="flex flex-col">
             {notifications.map((n, idx) => (
-              <Card
+              <div
                 key={n.id}
                 style={listReveal.getDelay(idx)}
                 className={cn(
-                  "cursor-pointer transition-all duration-300 hover:bg-muted/30 hover:translate-x-1",
-                  !n.is_read && "border-primary/30 bg-primary/5",
+                  "cursor-pointer ruled-item flex items-start gap-4 px-2",
+                  !n.is_read && "bg-foreground/5",
                   listReveal.isVisible ? "visible" : "",
                   "reveal"
                 )}
@@ -112,7 +112,7 @@ export default function Notifications() {
                   if (n.related_id) navigate(`/projects/${n.related_id}`);
                 }}
               >
-                <CardContent className="py-4 px-5 flex items-start gap-4">
+                <div className="py-4 px-5 flex items-start gap-4 w-full">
                   <span className="text-2xl mt-0.5">{NOTIFICATION_ICONS[n.type]}</span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -129,8 +129,8 @@ export default function Notifications() {
                     </p>
                   </div>
                   {n.related_id && <ChevronRight className="h-4 w-4 text-muted-foreground mt-1 flex-shrink-0" />}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             ))}
           </div>
         )}

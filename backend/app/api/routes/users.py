@@ -8,7 +8,7 @@ from app.api.deps import get_current_user
 from app.core.rate_limit import limiter
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -31,6 +31,8 @@ class UserResponse(BaseModel):
     github: Optional[str]
     linkedin: Optional[str]
     onboarding_completed: bool
+    terms_accepted_at: Optional[datetime]
+    privacy_accepted_at: Optional[datetime]
     xp_points: int
     level: str
     created_at: datetime
@@ -94,6 +96,8 @@ def _to_response(user: User) -> UserResponse:
         github=user.github,
         linkedin=user.linkedin,
         onboarding_completed=user.onboarding_completed,
+        terms_accepted_at=user.terms_accepted_at,
+        privacy_accepted_at=user.privacy_accepted_at,
         xp_points=user.xp_points,
         level=user.level,
         created_at=user.created_at,
@@ -147,3 +151,29 @@ async def get_user_public_profile(user_id: str):
         level=user.level,
         created_at=user.created_at,
     )
+
+
+class ConsentRequest(BaseModel):
+    terms: bool
+    privacy: bool
+
+
+@router.post("/me/consent", response_model=UserResponse)
+@limiter.limit("10/minute")
+async def accept_consent(
+    request: Request,
+    body: ConsentRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Record that the authenticated user has accepted the Terms of Service and Privacy Policy."""
+    if not body.terms or not body.privacy:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Both Terms of Service and Privacy Policy must be accepted.",
+        )
+    now = datetime.now(tz=timezone.utc)
+    current_user.terms_accepted_at = now
+    current_user.privacy_accepted_at = now
+    await current_user.save()
+    logger.info("Consent recorded: user=%s at=%s", current_user.id, now.isoformat())
+    return _to_response(current_user)

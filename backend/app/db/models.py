@@ -27,6 +27,8 @@ class User(Document):
     github: Optional[str] = None
     linkedin: Optional[str] = None
     onboarding_completed: bool = False
+    terms_accepted_at: Optional[datetime] = None
+    privacy_accepted_at: Optional[datetime] = None
     xp_points: int = 0
     level: str = "Rookie"
     created_at: datetime = Field(default_factory=datetime.utcnow)

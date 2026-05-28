@@ -28,6 +28,7 @@ const HowItWorks    = React.lazy(() => import("./pages/HowItWorks"));
 const About         = React.lazy(() => import("./pages/About"));
 const Pricing       = React.lazy(() => import("./pages/Pricing"));
 const Blog          = React.lazy(() => import("./pages/Blog"));
+const BlogPost      = React.lazy(() => import("./pages/BlogPost"));
 const Guides        = React.lazy(() => import("./pages/Guides"));
 const Community     = React.lazy(() => import("./pages/Community"));
 const Help          = React.lazy(() => import("./pages/Help"));
@@ -128,34 +129,38 @@ const App = () => {
       appearance={{
         baseTheme: undefined,
         variables: {
-          colorPrimary: '#7c3aed', // violet-600
-          borderRadius: '0.625rem',
+          colorPrimary: '#B7552E', // terracotta
+          borderRadius: '2px',
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+          colorBackground: '#FAF8F5',
+          colorText: '#1C1917',
+          colorInputBackground: '#FAF8F5',
+          colorInputText: '#1C1917',
         },
         elements: {
           rootBox: 'bg-transparent',
-          card: 'bg-card backdrop-blur-xl border border-border text-card-foreground shadow-xl',
-          formButtonPrimary: 'bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold hover:from-violet-500 hover:to-blue-500 transition-all border-0',
-          formButtonSecondary: 'bg-secondary text-secondary-foreground border border-border hover:bg-secondary/80 transition-all',
-          formFieldInput: 'bg-input border border-border text-foreground placeholder:text-muted-foreground rounded-lg',
+          card: 'bg-card border border-border text-card-foreground shadow-sm rounded-sm',
+          formButtonPrimary: 'bg-foreground text-background font-semibold hover:bg-accent transition-all border border-foreground rounded-sm',
+          formButtonSecondary: 'bg-transparent text-foreground border border-border hover:border-foreground transition-all rounded-sm',
+          formFieldInput: 'bg-input border border-border text-foreground placeholder:text-muted-foreground rounded-sm focus:ring-ring focus:border-ring',
           formFieldLabel: 'text-foreground font-medium',
-          footerActionLink: 'text-violet-500 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-300 font-medium',
+          footerActionLink: 'text-terracotta hover:text-accent font-medium',
           footerActionText: 'text-muted-foreground',
-          socialButtonsBlockButton: 'bg-secondary border border-border text-secondary-foreground hover:bg-secondary/80 transition-all',
-          socialButtonsBlockButtonText: 'text-secondary-foreground font-medium',
+          socialButtonsBlockButton: 'bg-transparent border border-border text-foreground hover:border-foreground transition-all rounded-sm',
+          socialButtonsBlockButtonText: 'text-foreground font-medium',
           dividerLine: 'bg-border',
           dividerText: 'text-muted-foreground',
-          headerTitle: 'text-foreground font-bold',
+          headerTitle: 'text-foreground font-display text-2xl',
           headerSubtitle: 'text-muted-foreground',
           identityPreviewText: 'text-foreground',
-          identityPreviewEditButton: 'text-violet-500 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-300',
+          identityPreviewEditButton: 'text-terracotta hover:text-accent',
         },
       }}
     >
       <TokenBridge />
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="light"
         storageKey="colabsphere-theme"
         disableTransitionOnChange
       >
@@ -185,6 +190,7 @@ const App = () => {
                     <Route path="/about"             element={<About />} />
                     <Route path="/pricing"           element={<Pricing />} />
                     <Route path="/blog"              element={<Blog />} />
+                    <Route path="/blog/:slug"        element={<BlogPost />} />
                     <Route path="/guides"            element={<Guides />} />
                     <Route path="/community"         element={<Community />} />
                     <Route path="/help"              element={<Help />} />

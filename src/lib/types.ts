@@ -12,6 +12,8 @@ export interface User {
   github?: string;
   linkedin?: string;
   onboarding_completed: boolean;
+  terms_accepted_at?: string | null;
+  privacy_accepted_at?: string | null;
   xp_points: number;
   level: string;
   createdAt: string;

@@ -70,7 +70,7 @@ export default function Leaderboard() {
           ref={titleReveal.ref}
           className={`mb-8 flex items-center gap-3 reveal ${titleReveal.isVisible ? 'visible' : ''}`}
         >
-          <TrendingUp className="h-7 w-7 text-primary animate-bounce-subtle" />
+          <TrendingUp className="h-7 w-7 text-primary" />
           <div>
             <h1 className="text-3xl font-bold">Leaderboard</h1>
             <p className="text-muted-foreground text-sm">Top collaborators ranked by XP earned</p>
@@ -100,9 +100,9 @@ export default function Leaderboard() {
                 <Card
                   key={entry.user_id}
                   className={cn(
-                    "flex flex-col items-center justify-end p-4 text-center transition-all hover-lift reveal-scale",
+                    "flex flex-col items-center justify-end p-4 text-center panel-ruled",
                     podiumReveal.isVisible && "visible",
-                    podiumRank === 1 && "border-yellow-400/50 bg-yellow-400/5 animate-glow-pulse",
+                    podiumRank === 1 && "border-yellow-400/50 bg-yellow-400/5",
                     podiumRank === 2 && "border-gray-400/50 bg-gray-400/5",
                     podiumRank === 3 && "border-amber-600/50 bg-amber-600/5",
                   )}
@@ -128,8 +128,8 @@ export default function Leaderboard() {
         )}
 
         {/* Full ranking list */}
-        <Card>
-          <CardContent className="p-0 divide-y divide-border">
+        <Card className="panel">
+          <CardContent className="p-0">
             {isLoading ? (
               Array.from({ length: 10 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-4 px-5 py-3 animate-pulse">
@@ -154,8 +154,8 @@ export default function Leaderboard() {
                   <div
                     key={entry.user_id}
                     className={cn(
-                      "flex items-center gap-4 px-5 py-3 transition-all duration-300 hover:bg-muted/30 hover:translate-x-1",
-                      isCurrentUser && "bg-primary/5",
+                      "flex items-center gap-4 px-5 py-3 ruled-item",
+                      isCurrentUser && "bg-foreground/5",
                     )}
                   >
                     <div className="flex items-center justify-center w-6">
@@ -186,7 +186,7 @@ export default function Leaderboard() {
         </Card>
 
         {/* XP guide */}
-        <Card className="mt-6">
+        <Card className="mt-6 panel">
           <CardContent className="p-5">
             <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
               <Star className="h-4 w-4 text-primary" /> How to earn XP

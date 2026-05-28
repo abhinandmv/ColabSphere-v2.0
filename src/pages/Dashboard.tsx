@@ -12,10 +12,9 @@ import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { ActivityFeed } from "@/components/activity/ActivityFeed";
 import { ActivityItem as IActivityItem } from "@/lib/types";
 import { Activity } from "@/components/activity/ActivityItem";
-import { Plus, User, FileText, CheckCircle, Upload } from "lucide-react";
+import { Plus, User, FileText, CheckCircle, Upload, ArrowRight } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
-import GridBackground from "@/components/animations/GridBackground";
 
 // Helper to transform backend activity to frontend component props
 const transformActivityToFrontend = (item: IActivityItem): Activity => {
@@ -141,19 +140,17 @@ const Dashboard = () => {
         />
       )}
 
-      <main className="flex-1 container py-10 relative">
-        {/* Subtle grid background */}
-        <GridBackground className="opacity-50" />
-
+      <main className="flex-1 container py-12 md:py-16 relative">
         <div
           ref={headerReveal.ref}
-          className={`mb-8 relative reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+          className={`mb-12 relative reveal ${headerReveal.isVisible ? 'visible' : ''}`}
         >
-          <h1 className="text-3xl font-bold">
+          <h1 className="mb-4">
             Welcome back, {user?.name?.split(" ")[0] ?? "there"}
             <span className="inline-block ml-2 animate-wiggle" style={{ animationIterationCount: 'infinite', animationDuration: '2s' }}>👋</span>
           </h1>
-          <p className="text-muted-foreground">
+          <hr className="divider-rule-strong w-24 mb-4" />
+          <p className="text-xl text-muted-foreground font-serif">
             Recent activity across your projects
           </p>
         </div>
@@ -161,71 +158,67 @@ const Dashboard = () => {
         {/* Recent Activity */}
         <div
           ref={activityReveal.ref}
-          className={`mb-10 reveal ${activityReveal.isVisible ? 'visible' : ''}`}
+          className={`mb-16 reveal ${activityReveal.isVisible ? 'visible' : ''}`}
         >
-          <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
+          <h2 className="mb-6">Recent Activity</h2>
+          <hr className="divider-rule mb-6" />
           <ActivityFeed activities={activities} />
         </div>
 
         {/* Project Overview */}
         <section>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold">Your Projects</h2>
+            <h2>Your Projects</h2>
             <Link
               to="/my-projects"
-              className="text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 group flex items-center gap-1"
+              className="text-sm font-semibold hover-underline inline-flex items-center gap-1 uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
             >
               View all
-              <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
+          <hr className="divider-rule mb-8" />
 
           {loading ? (
-            <Card className="border-dashed animate-fade-in">
-              <CardContent className="py-10 flex justify-center items-center">
-                <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-              </CardContent>
-            </Card>
+            <div className="panel p-10 flex justify-center items-center animate-fade-in">
+              <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+            </div>
           ) : recentProjects.length === 0 ? (
-            <Card className="border-dashed animate-fade-in">
-              <CardContent className="py-10 text-center">
-                <p className="text-muted-foreground">
-                  You're not part of any projects yet.
-                </p>
-              </CardContent>
-            </Card>
+            <div className="panel p-10 text-center animate-fade-in">
+              <p className="text-muted-foreground font-serif text-lg">
+                You're not part of any projects yet.
+              </p>
+            </div>
           ) : (
             <div
               ref={projectsReveal.ref}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
               {recentProjects.map((project, index) => (
-                <Card
+                <div
                   key={project.id}
-                  className={`hover-lift hover-shine reveal ${projectsReveal.isVisible ? 'visible' : ''}`}
+                  className={`panel p-6 group reveal ${projectsReveal.isVisible ? 'visible' : ''}`}
                   style={projectsReveal.getDelay(index)}
                 >
-                  <CardContent className="py-5">
-                    <div className="flex items-center justify-between mb-2">
-                      <p className="font-medium line-clamp-1">
-                        {project.title}
-                      </p>
-                      <Badge variant="secondary" className="text-xs">
-                        {project.status}
-                      </Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-                      {project.description}
-                    </p>
-                    <Link
-                      to={`/projects/${project.id}`}
-                      className="text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400 dark:hover:text-violet-300 group flex items-center gap-1"
-                    >
-                      Open Project
-                      <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
-                    </Link>
-                  </CardContent>
-                </Card>
+                  <div className="flex items-start justify-between mb-4 gap-4">
+                    <h3 className="font-medium line-clamp-1">
+                      {project.title}
+                    </h3>
+                    <span className="meta-label whitespace-nowrap">
+                      {project.status}
+                    </span>
+                  </div>
+                  <p className="text-muted-foreground line-clamp-2 mb-6">
+                    {project.description}
+                  </p>
+                  <Link
+                    to={`/projects/${project.id}`}
+                    className="text-sm font-semibold hover-underline group-hover:text-terracotta inline-flex items-center gap-1 uppercase tracking-widest"
+                  >
+                    Open Project
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
               ))}
             </div>
           )}

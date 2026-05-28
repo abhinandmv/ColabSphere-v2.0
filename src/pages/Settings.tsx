@@ -6,13 +6,6 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -130,19 +123,20 @@ const Settings = () => {
           </div>
 
           {/* Account card */}
-          <Card>
-            <CardHeader>
+          <div className="panel p-6 md:p-8">
+            <div className="mb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <User className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 items-center justify-center bg-muted text-foreground rounded-sm">
+                  <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle>Account</CardTitle>
-                  <CardDescription>Your profile information</CardDescription>
+                  <h2 className="text-xl font-serif">Account</h2>
+                  <p className="text-sm text-muted-foreground">Your profile information</p>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              <hr className="divider-rule mt-6" />
+            </div>
+            <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground text-2xl font-bold select-none">
                   {avatarInitial}
@@ -154,47 +148,47 @@ const Settings = () => {
               </div>
               <Separator />
               <div className="space-y-2">
-                <Label className="text-muted-foreground text-xs uppercase tracking-wide">
+                <label className="meta-label">
                   Name
-                </Label>
+                </label>
                 <p className="text-sm">{user.name}</p>
               </div>
               <div className="space-y-2">
-                <Label className="text-muted-foreground text-xs uppercase tracking-wide">
+                <label className="meta-label">
                   Email
-                </Label>
+                </label>
                 <p className="text-sm">{user.email}</p>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
+              <button
+                className="btn-outline-editorial px-4 py-2 mt-2"
                 onClick={() => navigate("/profile")}
               >
                 Edit profile details
-              </Button>
-            </CardContent>
-          </Card>
+              </button>
+            </div>
+          </div>
 
           {/* Security card */}
-          <Card>
-            <CardHeader>
+          <div className="panel p-6 md:p-8">
+            <div className="mb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <Shield className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 items-center justify-center bg-muted text-foreground rounded-sm">
+                  <Shield className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle>Security</CardTitle>
-                  <CardDescription>Update your password</CardDescription>
+                  <h2 className="text-xl font-serif">Security</h2>
+                  <p className="text-sm text-muted-foreground">Update your password</p>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
+              <hr className="divider-rule mt-6" />
+            </div>
+            <div>
               <form onSubmit={handleChangePassword} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="currentPassword">
-                    <Lock className="inline h-3.5 w-3.5 mr-1 mb-0.5" />
+                  <label htmlFor="currentPassword" className="meta-label flex items-center">
+                    <Lock className="inline h-3 w-3 mr-1" />
                     Current Password
-                  </Label>
+                  </label>
                   <Input
                     id="currentPassword"
                     type="password"
@@ -205,10 +199,10 @@ const Settings = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword">
-                    <Lock className="inline h-3.5 w-3.5 mr-1 mb-0.5" />
+                  <label htmlFor="newPassword" className="meta-label flex items-center">
+                    <Lock className="inline h-3 w-3 mr-1" />
                     New Password
-                  </Label>
+                  </label>
                   <Input
                     id="newPassword"
                     type="password"
@@ -219,10 +213,10 @@ const Settings = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">
-                    <Lock className="inline h-3.5 w-3.5 mr-1 mb-0.5" />
+                  <label htmlFor="confirmPassword" className="meta-label flex items-center">
+                    <Lock className="inline h-3 w-3 mr-1" />
                     Confirm New Password
-                  </Label>
+                  </label>
                   <Input
                     id="confirmPassword"
                     type="password"
@@ -232,30 +226,31 @@ const Settings = () => {
                     required
                   />
                 </div>
-                <Button type="submit" disabled={passwordLoading}>
+                <button type="submit" disabled={passwordLoading} className="btn-editorial mt-2">
                   {passwordLoading && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
                   Change Password
-                </Button>
+                </button>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Support card */}
-          <Card>
-            <CardHeader>
+          <div className="panel p-6 md:p-8">
+            <div className="mb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <HeadphonesIcon className="h-5 w-5 text-primary" />
+                <div className="flex h-10 w-10 items-center justify-center bg-muted text-foreground rounded-sm">
+                  <HeadphonesIcon className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle>Support</CardTitle>
-                  <CardDescription>Get help or report an issue</CardDescription>
+                  <h2 className="text-xl font-serif">Support</h2>
+                  <p className="text-sm text-muted-foreground">Get help or report an issue</p>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              <hr className="divider-rule mt-6" />
+            </div>
+            <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground flex items-center gap-2">
                   <Mail className="h-4 w-4" />
@@ -275,31 +270,32 @@ const Settings = () => {
                   Help Center
                 </span>
                 <Link to="/help">
-                  <Button variant="outline" size="sm">
+                  <button className="btn-outline-editorial px-3 py-1 text-xs">
                     Visit Help Center
-                  </Button>
+                  </button>
                 </Link>
               </div>
               <p className="text-xs text-muted-foreground pt-1">
                 Response time is typically within 24 hours.
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Danger Zone card */}
-          <Card className="border-destructive">
-            <CardHeader>
+          <div className="panel p-6 md:p-8 border-destructive">
+            <div className="mb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-destructive/10">
-                  <Trash2 className="h-5 w-5 text-destructive" />
+                <div className="flex h-10 w-10 items-center justify-center bg-destructive/10 text-destructive rounded-sm">
+                  <Trash2 className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-destructive">Danger Zone</CardTitle>
-                  <CardDescription>Irreversible account actions</CardDescription>
+                  <h2 className="text-xl font-serif text-destructive">Danger Zone</h2>
+                  <p className="text-sm text-muted-foreground">Irreversible account actions</p>
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
+              <hr className="divider-rule mt-6" />
+            </div>
+            <div>
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <p className="font-medium">Delete Account</p>
@@ -309,9 +305,9 @@ const Settings = () => {
                 </div>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="destructive" size="sm" className="shrink-0">
+                    <button className="btn-editorial bg-destructive border-destructive text-destructive-foreground shrink-0 hover:bg-destructive hover:border-destructive">
                       Delete Account
-                    </Button>
+                    </button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
@@ -341,8 +337,8 @@ const Settings = () => {
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </main>
 

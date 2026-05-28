@@ -1,8 +1,7 @@
-"""
-Core configuration module using pydantic-settings.
+"""Core configuration module using pydantic-settings.
 Loads environment variables and provides application settings.
 """
-from typing import List, Union
+from typing import List
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,36 +11,33 @@ class Settings(BaseSettings):
 
     # App
     PROJECT_NAME: str = "ColabSphere API"
-    API_V1_STR: str = "/api"
+    API_V1_STR: str = "/api/v1"
     ENVIRONMENT: str = "development"
+    DEBUG: bool = False
 
-    # MongoDB (Atlas or local)
-    MONGODB_URL: str = "mongodb://localhost:27017"
+    # MongoDB
+    MONGODB_URL: str = "mongodb://localhost:27017/colabsphere"
 
-    # Clerk authentication
+    # Clerk
     CLERK_PUBLISHABLE_KEY: str = ""
-    # Full JWKS URL, e.g. https://<your-clerk-domain>/.well-known/jwks.json
     CLERK_JWKS_URL: str = ""
+    CLERK_AUDIENCE: str = ""
 
     # CORS
-    CORS_ORIGINS: Union[str, List[str]] = "http://localhost:8080,http://localhost:5173,http://localhost:3000"
-    CORS_ORIGIN_REGEX: str = r"^https?:\/\/(localhost|127\.0\.0\.1)(:[0-9]+)?$"
+    CORS_ORIGINS: List[str] = ["http://localhost:5173"]
+    CORS_ORIGIN_REGEX: str = ""
 
-    # Redis (for rate limiting)
+    # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
 
-    # Upload limits
-    MAX_UPLOAD_SIZE: int = 10 * 1024 * 1024   # 10 MB per file
-    MAX_REQUEST_BODY_SIZE: int = 512 * 1024    # 512 KB for JSON bodies
-
-    # Chat message length cap
-    MAX_CHAT_MSG_LEN: int = 4000
+    # Rate limiting
+    RATE_LIMIT_PER_MINUTE: int = 60
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, v):
         if isinstance(v, str):
-            return [o.strip() for o in v.split(",")]
+            return [o.strip() for o in v.split(",") if o.strip()]
         return v
 
     model_config = SettingsConfigDict(

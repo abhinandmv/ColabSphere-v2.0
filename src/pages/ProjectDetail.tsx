@@ -2,10 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
@@ -58,9 +55,9 @@ import { Project, TeamMember, JoinRequest } from "@/lib/types";
 import { formatDistanceToNow } from "date-fns";
 
 const difficultyColors: Record<string, string> = {
-  beginner: "bg-success/10 text-success border-success/20",
-  intermediate: "bg-warning/10 text-warning border-warning/20",
-  advanced: "bg-destructive/10 text-destructive border-destructive/20",
+  beginner: "text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  intermediate: "text-amber-700 dark:text-amber-400 border-amber-500/30",
+  advanced: "text-red-700 dark:text-red-400 border-red-500/30",
 };
 
 const ProjectDetail = () => {
@@ -159,12 +156,12 @@ const ProjectDetail = () => {
       <div className="min-h-screen bg-background flex flex-col">
         <Header />
         <main className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <p className="text-muted-foreground mb-4">
+          <div className="panel p-10 text-center animate-fade-in">
+            <p className="text-muted-foreground mb-6 font-serif text-lg">
               {error || "Project not found"}
             </p>
             <Link to="/projects">
-              <Button variant="outline">Back to Projects</Button>
+              <button className="btn-outline-editorial">Back to Projects</button>
             </Link>
           </div>
         </main>
@@ -323,22 +320,22 @@ const ProjectDetail = () => {
                   {teamMembers.length > 0 && ` ${deletionVotes.length}/${teamMembers.length} members have approved.`}
                 </p>
               </div>
-              <div className="flex gap-2 shrink-0">
+              <div className="flex gap-3 shrink-0 mt-4 sm:mt-0">
                 {isOwner ? (
-                  <Button size="sm" variant="outline" onClick={handleCancelDeletion}>
+                  <button className="btn-outline-editorial px-4 py-2 text-xs" onClick={handleCancelDeletion}>
                     Cancel Request
-                  </Button>
+                  </button>
                 ) : user && !deletionVotes.includes(user.id) ? (
                   <>
-                    <Button size="sm" variant="outline" onClick={() => handleDeletionVote(false)}>
+                    <button className="btn-outline-editorial px-4 py-2 text-xs" onClick={() => handleDeletionVote(false)}>
                       Reject
-                    </Button>
-                    <Button size="sm" variant="destructive" onClick={() => handleDeletionVote(true)}>
+                    </button>
+                    <button className="btn-editorial bg-destructive text-destructive-foreground px-4 py-2 text-xs hover:bg-destructive/90 hover:text-destructive-foreground hover:border-destructive" onClick={() => handleDeletionVote(true)}>
                       Approve
-                    </Button>
+                    </button>
                   </>
                 ) : (
-                  <span className="text-sm text-muted-foreground italic">You voted to approve</span>
+                  <span className="text-sm text-muted-foreground italic font-serif">You voted to approve</span>
                 )}
               </div>
             </div>
@@ -347,71 +344,67 @@ const ProjectDetail = () => {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
+            <div className="panel p-8">
+              <div className="mb-8">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex flex-wrap items-center gap-3 mb-4">
                       {project.isBeginnerFriendly && (
-                        <Badge className="bg-success text-success-foreground">
+                        <span className="meta-label bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-1">
                           ✨ Beginner Friendly
-                        </Badge>
+                        </span>
                       )}
-                      <Badge variant="outline" className={difficultyColors[project.difficulty] || ""}>
+                      <span className={`meta-label border px-2 py-1 ${difficultyColors[project.difficulty] || ""}`}>
                         {project.difficulty}
-                      </Badge>
-                      <Badge variant={project.status === "open" ? "default" : "secondary"}>
+                      </span>
+                      <span className={`meta-label border px-2 py-1 ${project.status === "open" ? "border-foreground text-foreground" : "border-border text-muted-foreground"}`}>
                         {project.status}
-                      </Badge>
+                      </span>
                     </div>
-                    <CardTitle className="text-2xl">{project.title}</CardTitle>
+                    <h1 className="text-4xl md:text-5xl font-serif mb-2">{project.title}</h1>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 mt-4">
-                  <Avatar className="h-8 w-8">
+                <div className="flex items-center gap-3 mt-6">
+                  <Avatar className="h-10 w-10">
                     <AvatarImage src={project.owner.avatar} />
-                    <AvatarFallback className="bg-primary/10 text-primary">
+                    <AvatarFallback className="bg-muted text-muted-foreground">
                       {project.owner.name.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-medium">{project.owner.name}</p>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
+                    <p className="font-medium font-sans">{project.owner.name}</p>
+                    <p className="text-sm text-muted-foreground flex items-center gap-1 font-sans">
+                      <MapPin className="h-3.5 w-3.5" />
                       {project.owner.country}
                     </p>
                   </div>
                 </div>
-              </CardHeader>
+              </div>
 
-              <CardContent>
-                <p className="text-muted-foreground leading-relaxed">
+              <div>
+                <p className="text-muted-foreground leading-relaxed font-sans text-lg">
                   {project.description}
                 </p>
 
-                <div className="mt-6">
-                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-2">
-                    Tech Stack
-                  </p>
+                <div className="mt-10">
+                  <p className="meta-label mb-3">Tech Stack</p>
                   <div className="flex flex-wrap gap-2">
                     {project.techStack.map((tech) => (
-                      <Badge key={tech} variant="secondary">
+                      <span key={tech} className="tag-inline border border-border px-3 py-1.5">
                         {tech}
-                      </Badge>
+                      </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="mt-6">
-                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-2">
-                    Looking For
-                  </p>
+                <div className="mt-10">
+                  <p className="meta-label mb-3">Looking For</p>
                   <div className="flex flex-wrap gap-2">
                     {project.rolesNeeded.map((role) => (
-                      <Badge key={role} className="bg-primary/10 text-primary border-0">
+                      <span key={role} className="tag-inline bg-secondary/50 px-3 py-1.5">
                         {role}
-                      </Badge>
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -434,141 +427,139 @@ const ProjectDetail = () => {
                   if (links.length === 0) return null;
 
                   return (
-                    <div className="mt-6 pt-6 border-t border-border">
-                      <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">
-                        Project Links
-                      </p>
-                      <div className="flex flex-wrap gap-2">
+                    <div className="mt-10 pt-10 border-t border-border">
+                      <p className="meta-label mb-4">Project Links</p>
+                      <div className="flex flex-wrap gap-3">
                         {links.map((link) => (
                           <a
                             key={link.label}
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/40 hover:bg-muted text-sm font-medium transition-colors"
+                            className="inline-flex items-center gap-2 px-4 py-2 border border-border bg-card hover:bg-muted font-sans text-sm font-medium transition-colors hover:border-foreground/20"
                           >
                             <span>{link.icon}</span>
                             {link.label}
-                            <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                            <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                           </a>
                         ))}
                       </div>
                     </div>
                   );
                 })()}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Join Requests (Owner View) */}
             {isOwner && joinRequests.filter((r) => r.status === "pending").length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Pending Requests</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
+              <div className="panel p-8">
+                <div className="mb-6">
+                  <h2 className="font-serif text-2xl">Pending Requests</h2>
+                  <hr className="divider-rule mt-4" />
+                </div>
+                <div className="space-y-4">
                   {joinRequests
                     .filter((r) => r.status === "pending")
                     .map((request) => (
                       <div
                         key={request.id}
-                        className="flex items-start gap-4 p-4 rounded-lg bg-muted/50"
+                        className="flex items-start gap-4 p-5 border border-border bg-card"
                       >
                         <Avatar>
-                          <AvatarFallback className="bg-primary/10 text-primary">
+                          <AvatarFallback className="bg-muted text-muted-foreground">
                             {request.user.name.charAt(0)}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium">{request.user.name}</p>
-                            <Badge variant="outline" className="text-xs">
+                        <div className="flex-1 font-sans">
+                          <div className="flex items-center gap-3 mb-1">
+                            <p className="font-semibold">{request.user.name}</p>
+                            <span className="meta-label border px-2 py-0.5">
                               {request.role}
-                            </Badge>
+                            </span>
                           </div>
-                          <p className="text-sm text-muted-foreground mt-1">
+                          <p className="text-sm text-muted-foreground">
                             {request.message || "No message provided."}
                           </p>
                         </div>
                         <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
+                          <button
+                            className="btn-outline-editorial px-3 py-2"
                             onClick={() => handleRequestAction(request.id, "rejected")}
                           >
                             <X className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            size="sm"
+                          </button>
+                          <button
+                            className="btn-editorial px-3 py-2"
                             onClick={() => handleRequestAction(request.id, "accepted")}
                           >
                             <Check className="h-4 w-4" />
-                          </Button>
+                          </button>
                         </div>
                       </div>
                     ))}
-                </CardContent>
-              </Card>
+                </div>
+              </div>
             )}
           </div>
 
           <div className="space-y-6">
-            <Card>
-              <CardContent className="pt-6">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+            <div className="panel p-6">
+              <div>
+                <div className="space-y-5 font-sans">
+                  <div className="flex items-center justify-between pb-4 border-b border-border">
                     <span className="text-sm text-muted-foreground flex items-center gap-2">
                       <Users className="h-4 w-4" />
                       Team Size
                     </span>
-                    <span className="font-medium">
+                    <span className="font-semibold text-lg">
                       {project.teamSize}/{project.maxTeamSize}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between pb-4 border-b border-border">
                     <span className="text-sm text-muted-foreground flex items-center gap-2">
                       <Clock className="h-4 w-4" />
                       Duration
                     </span>
-                    <span className="font-medium">{project.duration}</span>
+                    <span className="font-semibold">{project.duration}</span>
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3">
+                <div className="mt-8 space-y-4">
                   {!user ? (
                     <Link to="/login" className="block">
-                      <Button className="w-full">Log in to Join</Button>
+                      <button className="btn-editorial w-full">Log in to Join</button>
                     </Link>
                   ) : isMember ? (
                     <Link to={`/projects/${project.id}/chat`}>
-                      <Button className="w-full gap-2">
+                      <button className="btn-editorial w-full flex items-center justify-center gap-2">
                         <MessageSquare className="h-4 w-4" />
                         Team Chat
-                      </Button>
+                      </button>
                     </Link>
                   ) : userPendingRequest ? (
-                    <Button className="w-full" disabled>
+                    <button className="btn-outline-editorial w-full opacity-70 cursor-not-allowed" disabled>
                       Request Pending
-                    </Button>
+                    </button>
                   ) : project.status === "open" && project.teamSize < project.maxTeamSize ? (
                     <Dialog open={isJoinDialogOpen} onOpenChange={setIsJoinDialogOpen}>
                       <DialogTrigger asChild>
-                        <Button className="w-full">Request to Join</Button>
+                        <button className="btn-editorial w-full">Request to Join</button>
                       </DialogTrigger>
-                      <DialogContent>
+                      <DialogContent className="panel p-8 border-none bg-background">
                         <DialogHeader>
-                          <DialogTitle>Join {project.title}</DialogTitle>
-                          <DialogDescription>
+                          <DialogTitle className="font-serif text-2xl">Join {project.title}</DialogTitle>
+                          <DialogDescription className="font-sans text-muted-foreground">
                             Send a request to join this project. The owner will review your application.
                           </DialogDescription>
                         </DialogHeader>
-                        <div className="space-y-4 mt-4">
-                          <div className="space-y-2">
-                            <Label>Role you're applying for</Label>
+                        <div className="space-y-6 mt-6 font-sans">
+                          <div className="space-y-3">
+                            <Label className="meta-label text-foreground">Role you're applying for</Label>
                             <Select value={selectedRole} onValueChange={setSelectedRole}>
-                              <SelectTrigger>
+                              <SelectTrigger className="panel">
                                 <SelectValue placeholder="Select a role" />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="panel">
                                 {project.rolesNeeded.map((role) => (
                                   <SelectItem key={role} value={role}>
                                     {role}
@@ -577,17 +568,18 @@ const ProjectDetail = () => {
                               </SelectContent>
                             </Select>
                           </div>
-                          <div className="space-y-2">
-                            <Label>Message (optional)</Label>
+                          <div className="space-y-3">
+                            <Label className="meta-label text-foreground">Message (optional)</Label>
                             <Textarea
+                              className="panel min-h-[120px] resize-none"
                               placeholder="Tell the owner why you'd be a great fit..."
                               value={joinMessage}
                               onChange={(e) => setJoinMessage(e.target.value)}
                               rows={4}
                             />
                           </div>
-                          <Button
-                            className="w-full"
+                          <button
+                            className="btn-editorial w-full flex justify-center"
                             onClick={handleJoinRequest}
                             disabled={!selectedRole || isSubmitting}
                           >
@@ -599,35 +591,35 @@ const ProjectDetail = () => {
                             ) : (
                               "Send Request"
                             )}
-                          </Button>
+                          </button>
                         </div>
                       </DialogContent>
                     </Dialog>
                   ) : (
-                    <Button className="w-full" disabled>
+                    <button className="btn-outline-editorial w-full opacity-70 cursor-not-allowed" disabled>
                       {project.status === "closed" ? "Project Closed" : "Team Full"}
-                    </Button>
+                    </button>
                   )}
                 </div>
 
                 {isOwner && !deletionRequestedBy && (
-                  <div className="mt-4 pt-4 border-t border-border">
+                  <div className="mt-6 pt-6 border-t border-border">
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="sm" className="w-full text-destructive border-destructive/30 hover:bg-destructive/5">
+                        <button className="btn-outline-editorial w-full text-destructive hover:border-destructive hover:bg-destructive/5">
                           Request Project Deletion
-                        </Button>
+                        </button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent>
+                      <AlertDialogContent className="panel p-8 border-none bg-background">
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Request project deletion?</AlertDialogTitle>
-                          <AlertDialogDescription>
+                          <AlertDialogTitle className="font-serif text-2xl">Request project deletion?</AlertDialogTitle>
+                          <AlertDialogDescription className="font-sans text-muted-foreground">
                             This will notify all team members. The project will only be deleted if every member approves. Any member can reject to cancel the request.
                           </AlertDialogDescription>
                         </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={handleRequestDeletion} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                        <AlertDialogFooter className="mt-8 font-sans gap-3">
+                          <AlertDialogCancel className="btn-outline-editorial m-0">Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleRequestDeletion} className="btn-editorial bg-destructive text-destructive-foreground hover:bg-destructive/90 m-0">
                             Send Request
                           </AlertDialogAction>
                         </AlertDialogFooter>
@@ -635,29 +627,28 @@ const ProjectDetail = () => {
                     </AlertDialog>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Team</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
+            <div className="panel p-6">
+              <h3 className="font-serif text-xl mb-4">Team</h3>
+              <hr className="divider-rule mb-4" />
+              <div className="space-y-4 font-sans">
                 {teamMembers.map((member) => (
                   <div key={member.userId} className="flex items-center gap-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary/10 text-primary text-xs">
+                    <Avatar className="h-10 w-10">
+                      <AvatarFallback className="bg-muted text-muted-foreground text-sm">
                         {member.user.name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{member.user.name}</p>
-                      <p className="text-xs text-muted-foreground">{member.role}</p>
+                      <p className="font-medium truncate">{member.user.name}</p>
+                      <p className="text-sm text-muted-foreground">{member.role}</p>
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </main>

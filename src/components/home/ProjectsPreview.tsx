@@ -1,73 +1,40 @@
-import { Button } from "@/components/ui/button";
-import ProjectCard, { Project } from "@/components/projects/ProjectCard";
-import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useScrollReveal, useStaggerReveal } from "@/hooks/useScrollReveal";
+import { ArrowRight } from "lucide-react";
+import ProjectCard from "@/components/projects/ProjectCard";
+import { Project } from "@/components/projects/ProjectCard";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 
-const sampleProjects: Project[] = [
+// Sample projects
+const SAMPLE_PROJECTS: Project[] = [
   {
     id: "1",
-    title: "AI-Powered Study Buddy App",
-    description:
-        "Building a mobile app that uses AI to create personalized study plans and flashcards from lecture notes. Looking for motivated learners!",
+    title: "AI Writing Assistant",
+    description: "Building an open-source alternative to Grammarly using LLMs. Looking for frontend experts to build the text editor interface and backend devs for the inference API.",
     owner: {
-      name: "Sarah K.",
-      country: "USA",
+      name: "Alex Chen",
+      country: "Canada",
+      avatar: "https://i.pravatar.cc/150?u=1",
     },
-    techStack: ["React Native", "Python", "OpenAI", "Firebase"],
-    rolesNeeded: ["Mobile Dev", "Backend Dev", "UI Designer"],
-    difficulty: "intermediate",
-    duration: "8 weeks",
+    techStack: ["React", "TypeScript", "Python", "FastAPI"],
+    rolesNeeded: ["Frontend Dev", "AI Engineer"],
+    difficulty: "advanced",
+    duration: "2 months",
     teamSize: 2,
-    maxTeamSize: 5,
-    isBeginnerFriendly: true,
+    maxTeamSize: 4,
   },
   {
     id: "2",
-    title: "Campus Event Discovery Platform",
-    description:
-        "A web platform to help students discover and organize campus events. Features include event creation, RSVPs, and calendar integration.",
+    title: "Dev Portfolio Generator",
+    description: "A simple tool that generates a beautiful developer portfolio from a GitHub username. Great project for beginners to learn React and API integration.",
     owner: {
-      name: "Marcus L.",
+      name: "Sarah Jenkins",
       country: "UK",
+      avatar: "https://i.pravatar.cc/150?u=2",
     },
-    techStack: ["Next.js", "PostgreSQL", "Tailwind CSS", "Prisma"],
-    rolesNeeded: ["Frontend Dev", "Backend Dev"],
+    techStack: ["Next.js", "TailwindCSS", "GitHub API"],
+    rolesNeeded: ["React Developer", "UI Designer"],
     difficulty: "beginner",
-    duration: "6 weeks",
-    teamSize: 1,
-    maxTeamSize: 4,
-    isBeginnerFriendly: true,
-  },
-  {
-    id: "3",
-    title: "Sustainable Fashion Marketplace",
-    description:
-        "Creating a peer-to-peer platform for students to buy, sell, and trade pre-loved clothing. Focus on sustainability and campus communities.",
-    owner: {
-      name: "Aisha M.",
-      country: "Nigeria",
-    },
-    techStack: ["Vue.js", "Node.js", "MongoDB", "Stripe"],
-    rolesNeeded: ["Full Stack Dev", "Product Manager"],
-    difficulty: "intermediate",
-    duration: "10 weeks",
-    teamSize: 3,
-    maxTeamSize: 6,
-  },
-  {
-    id: "4",
-    title: "Mental Health Check-in Bot",
-    description:
-        "A friendly Discord bot that helps students track their mental wellness with daily check-ins, mood tracking, and helpful resources.",
-    owner: {
-      name: "Jun W.",
-      country: "Japan",
-    },
-    techStack: ["Python", "Discord.py", "SQLite", "NLP"],
-    rolesNeeded: ["Python Dev", "UX Researcher"],
-    difficulty: "beginner",
-    duration: "4 weeks",
+    duration: "3 weeks",
     teamSize: 1,
     maxTeamSize: 3,
     isBeginnerFriendly: true,
@@ -75,70 +42,41 @@ const sampleProjects: Project[] = [
 ];
 
 const ProjectsPreview = () => {
-  const headerReveal = useScrollReveal();
-  const cardsReveal = useStaggerReveal({ staggerDelay: 100 });
-  const ctaReveal = useScrollReveal();
+  const { ref, isVisible } = useScrollReveal({ threshold: 0.1 });
 
   return (
-      <section className="py-20 md:py-28 bg-background border-t border-border dark:border-zinc-800">
-        <div className="container">
-          {/* Section Header */}
-          <div
-            ref={headerReveal.ref}
-            className={`flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
-          >
-            <div>
-              <h2 className="font-display text-3xl font-bold text-foreground md:text-4xl mb-2">
-                Example Projects
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Join exciting projects and start building with amazing teammates
-              </p>
-            </div>
-
-            {/* This button works normally */}
-            <Button variant="outline" asChild className="hover-lift">
-              <Link to="/projects" className="flex items-center gap-2">
-                View All Projects
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
+    <section className="py-20 md:py-32 bg-background relative" ref={ref}>
+      <div className="container">
+        
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+          <div>
+            <span className="meta-label mb-4 block">03 — Featured Work</span>
+            <h2 className="font-display text-4xl md:text-5xl text-foreground">
+              Recent Projects
+            </h2>
           </div>
-
-          {/* Projects Grid — EQUAL HEIGHT FIX */}
-          <div
-            ref={cardsReveal.ref}
-            className="grid gap-6 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 items-stretch"
+          <Link 
+            to="/projects" 
+            className="flex items-center gap-2 text-sm font-semibold text-foreground hover-underline pb-1"
           >
-            {sampleProjects.map((project, index) => (
-                <Link
-                    key={project.id}
-                    to="/projects"
-                    className={`h-full flex reveal ${cardsReveal.isVisible ? 'visible' : ''}`}
-                    style={cardsReveal.getDelay(index)}
-                >
-                  <ProjectCard project={project} />
-                </Link>
-            ))}
-          </div>
-
-          {/* CTA */}
-          <div
-            ref={ctaReveal.ref}
-            className={`mt-16 text-center reveal-scale ${ctaReveal.isVisible ? 'visible' : ''}`}
-          >
-            <p className="text-muted-foreground mb-4">
-              Have an idea of your own?
-            </p>
-            <Link to="/signup">
-              <Button variant="gradient" className="inline-flex items-center gap-2 hover-lift animate-glow-pulse">
-                Create Your Own Project
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            </Link>
-          </div>
+            Explore all projects <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
-      </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-8">
+          {SAMPLE_PROJECTS.map((project, idx) => (
+            <div 
+              key={project.id}
+              className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              style={{ transitionDelay: `${idx * 150}ms` }}
+            >
+              <ProjectCard project={project} />
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
   );
 };
 

@@ -72,9 +72,9 @@ uvicorn app.main:app --reload --port 8001
 ### 3. Real-Time Layer (Node.js)
 
 ```bash
-cd backend/src
+cd backend
 npm install
-node app.js
+npm start
 ```
 
 ### 4. Frontend Client
