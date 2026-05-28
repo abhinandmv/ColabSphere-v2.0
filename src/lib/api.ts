@@ -82,6 +82,13 @@ class ApiClient {
     return this.request<any>("/users/me");
   }
 
+  async acceptConsent(terms: boolean, privacy: boolean) {
+    return this.request<any>("/users/me/consent", {
+      method: "POST",
+      body: JSON.stringify({ terms, privacy }),
+    });
+  }
+
   async updateProfile(updates: any) {
     return this.request<any>("/users/me", { method: "PUT", body: JSON.stringify(updates) });
   }

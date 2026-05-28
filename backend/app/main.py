@@ -1,13 +1,11 @@
-"""
-FastAPI application entry point.
-"""
-import logging
+"""FastAPI application entry point."""
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+
 from app.core.config import settings
 from app.core.rate_limit import limiter, is_test_env
 from app.core.exceptions import (
@@ -24,12 +22,11 @@ from app.api.routes import (
     users, projects, join_requests, team, chat,
     dashboard, bookmarks, activity, files, notifications, leaderboard,
 )
+from app.api.routes.health import router as health_router
+from app.core.logging import setup_logging, get_logger
 
-logger = logging.getLogger(__name__)
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
+setup_logging()
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
@@ -72,6 +69,7 @@ app.add_middleware(SecurityHeadersMiddleware)
 
 # Routers
 _p = settings.API_V1_STR
+app.include_router(health_router, prefix="/health", tags=["health"])
 app.include_router(users.router,         prefix=f"{_p}/users",         tags=["users"])
 app.include_router(projects.router,      prefix=f"{_p}/projects",      tags=["projects"])
 app.include_router(join_requests.router, prefix=f"{_p}/join-requests", tags=["join-requests"])
@@ -88,40 +86,56 @@ app.include_router(leaderboard.router,   prefix=f"{_p}/leaderboard",   tags=["le
 # Exception handlers
 @app.exception_handler(ColabSphereException)
 async def colabsphere_exception_handler(request: Request, exc: ColabSphereException):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(ValidationError)
 async def validation_error_handler(request: Request, exc: ValidationError):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(AuthenticationError)
 async def authentication_error_handler(request: Request, exc: AuthenticationError):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(AuthorizationError)
 async def authorization_error_handler(request: Request, exc: AuthorizationError):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(NotFoundError)
 async def not_found_error_handler(request: Request, exc: NotFoundError):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(ConflictError)
 async def conflict_error_handler(request: Request, exc: ConflictError):
-    return JSONResponse(status_code=exc.status_code, content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}})
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"message": exc.message, "code": exc.code, "details": exc.details}}
+    )
 
 
 @app.exception_handler(Exception)
 async def general_exception_handler(request: Request, exc: Exception):
     logger.exception("Unhandled error on %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"error": {"message": "Internal server error", "code": "SERVER_ERROR", "details": {}}})
-
-
-@app.get("/health")
-def health_check():
-    return {"status": "healthy"}
+    return JSONResponse(
+        status_code=500,
+        content={"error": {"message": "Internal server error", "code": "SERVER_ERROR", "details": {}}}
+    )

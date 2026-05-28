@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, X, Plus, Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -155,15 +154,16 @@ const CreateProject = () => {
           Back to projects
         </Link>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Create a New Project</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="panel p-6 md:p-8">
+          <div className="mb-6 md:mb-8">
+            <h1 className="text-2xl md:text-3xl font-serif">Create a New Project</h1>
+            <hr className="divider-rule mt-6" />
+          </div>
+          <div>
+            <form onSubmit={handleSubmit} className="space-y-8">
               {/* Title */}
               <div className="space-y-2">
-                <Label htmlFor="title">Project Title *</Label>
+                <label htmlFor="title" className="meta-label mb-2 block">Project Title *</label>
                 <Input
                   id="title"
                   placeholder="e.g., EcoTracker - Carbon Footprint App"
@@ -175,7 +175,7 @@ const CreateProject = () => {
 
               {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
+                <label htmlFor="description" className="meta-label mb-2 block">Description *</label>
                 <Textarea
                   id="description"
                   placeholder="Describe your project idea, goals, and what you're building..."
@@ -188,7 +188,7 @@ const CreateProject = () => {
 
               {/* Tech Stack */}
               <div className="space-y-2">
-                <Label>Tech Stack</Label>
+                <label className="meta-label mb-2 block">Tech Stack</label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {formData.techStack.map((tech) => (
                     <Badge key={tech} variant="secondary" className="gap-1">
@@ -207,9 +207,9 @@ const CreateProject = () => {
                     onChange={(e) => setNewTech(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTech(newTech))}
                   />
-                  <Button type="button" variant="outline" onClick={() => addTech(newTech)}>
+                  <button type="button" className="btn-outline-editorial px-4 py-2" onClick={() => addTech(newTech)}>
                     <Plus className="h-4 w-4" />
-                  </Button>
+                  </button>
                 </div>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {techSuggestions
@@ -230,7 +230,7 @@ const CreateProject = () => {
 
               {/* Roles Needed */}
               <div className="space-y-2">
-                <Label>Roles You're Looking For *</Label>
+                <label className="meta-label mb-2 block">Roles You're Looking For *</label>
                 <div className="flex flex-wrap gap-2 mb-2">
                   {formData.rolesNeeded.map((role) => (
                     <Badge key={role} className="bg-primary/10 text-primary border-0 gap-1">
@@ -249,9 +249,9 @@ const CreateProject = () => {
                     onChange={(e) => setNewRole(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addRole(newRole))}
                   />
-                  <Button type="button" variant="outline" onClick={() => addRole(newRole)}>
+                  <button type="button" className="btn-outline-editorial px-4 py-2" onClick={() => addRole(newRole)}>
                     <Plus className="h-4 w-4" />
-                  </Button>
+                  </button>
                 </div>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {roleSuggestions
@@ -273,7 +273,7 @@ const CreateProject = () => {
               {/* Difficulty & Duration */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Difficulty Level</Label>
+                  <label className="meta-label mb-2 block">Difficulty Level</label>
                   <Select
                     value={formData.difficulty}
                     onValueChange={(value: "beginner" | "intermediate" | "advanced") =>
@@ -291,7 +291,7 @@ const CreateProject = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="duration">Duration *</Label>
+                  <label htmlFor="duration" className="meta-label mb-2 block">Duration *</label>
                   <Input
                     id="duration"
                     placeholder="e.g., 3 months"
@@ -305,7 +305,7 @@ const CreateProject = () => {
               {/* Team Size & Beginner Friendly */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="maxTeamSize">Max Team Size</Label>
+                  <label htmlFor="maxTeamSize" className="meta-label mb-2 block">Max Team Size</label>
                   <Select
                     value={formData.maxTeamSize.toString()}
                     onValueChange={(value) => setFormData({ ...formData, maxTeamSize: parseInt(value) })}
@@ -323,7 +323,7 @@ const CreateProject = () => {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Beginner Friendly</Label>
+                  <label className="meta-label mb-2 block">Beginner Friendly</label>
                   <div className="flex items-center gap-3 h-10">
                     <Switch
                       checked={formData.isBeginnerFriendly}
@@ -340,7 +340,7 @@ const CreateProject = () => {
 
               {/* Common Dev Links */}
               <div className="space-y-3">
-                <Label className="text-muted-foreground">Common Dev Links <span className="text-xs">(optional)</span></Label>
+                <label className="meta-label block">Common Dev Links <span className="lowercase normal-case font-normal">(optional)</span></label>
                 <div className="grid grid-cols-1 gap-3">
                   {[
                     { key: "githubUrl", placeholder: "GitHub repository", icon: "🐙" },
@@ -368,20 +368,18 @@ const CreateProject = () => {
 
               {/* Custom Links */}
               <div className="space-y-3">
-                <Label className="text-muted-foreground">Custom Links <span className="text-xs">(optional)</span></Label>
+                <label className="meta-label block">Custom Links <span className="lowercase normal-case font-normal">(optional)</span></label>
                 {formData.customLinks.map((link, idx) => (
                   <div key={idx} className="flex items-center gap-2 p-2 bg-muted/40 rounded-lg">
                     <span className="text-sm font-medium truncate flex-1">{link.name}</span>
                     <span className="text-sm text-muted-foreground truncate flex-1">{link.url}</span>
-                    <Button
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7 shrink-0"
+                      className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
                       onClick={() => setFormData({ ...formData, customLinks: formData.customLinks.filter((_, i) => i !== idx) })}
                     >
                       <X className="h-3 w-3" />
-                    </Button>
+                    </button>
                   </div>
                 ))}
                 <div className="flex gap-2">
@@ -397,10 +395,9 @@ const CreateProject = () => {
                     onChange={(e) => setNewLinkUrl(e.target.value)}
                     className="flex-1"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
-                    size="icon"
+                    className="btn-outline-editorial px-3 py-2"
                     onClick={() => {
                       if (newLinkName.trim() && newLinkUrl.trim()) {
                         setFormData({ ...formData, customLinks: [...formData.customLinks, { name: newLinkName.trim(), url: newLinkUrl.trim() }] });
@@ -410,11 +407,11 @@ const CreateProject = () => {
                     }}
                   >
                     <Plus className="h-4 w-4" />
-                  </Button>
+                  </button>
                 </div>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <button type="submit" className="w-full btn-terracotta mt-8" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -423,10 +420,10 @@ const CreateProject = () => {
                 ) : (
                   "Create Project"
                 )}
-              </Button>
+              </button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </main>
 
       <Footer />

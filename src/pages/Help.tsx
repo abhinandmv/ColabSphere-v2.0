@@ -1,6 +1,5 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   Accordion,
   AccordionItem,
@@ -60,44 +59,44 @@ const Help = () => {
       <main className="flex-1 container py-16">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="text-4xl font-display font-bold mb-4">Help Center</h1>
+            <h1 className="editorial-heading text-5xl mb-4">Help Center</h1>
             <p className="text-xl text-muted-foreground">Find answers to common questions</p>
           </div>
 
-          <Card className="mb-10">
-            <CardContent className="pt-6">
+          <div className="panel mb-10">
+            <div className="p-6">
               <Accordion type="single" collapsible className="w-full">
                 {faqs.map((faq, index) => (
-                  <AccordionItem key={index} value={`item-${index}`}>
-                    <AccordionTrigger className="text-left">{faq.question}</AccordionTrigger>
+                  <AccordionItem key={index} value={`item-${index}`} className="border-border">
+                    <AccordionTrigger className="text-left font-serif text-lg">{faq.question}</AccordionTrigger>
                     <AccordionContent>
                       <p className="text-muted-foreground">{faq.answer}</p>
                     </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
-          <Card>
-            <CardContent className="pt-6 flex flex-col items-center text-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                <Mail className="h-6 w-6 text-primary" />
+          <div className="panel">
+            <div className="p-6 flex flex-col items-center text-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center border border-border bg-card">
+                <Mail className="h-6 w-6 text-terracotta" />
               </div>
               <div>
-                <h3 className="font-semibold text-lg mb-1">Still need help?</h3>
+                <h3 className="editorial-heading text-2xl mb-1">Still need help?</h3>
                 <p className="text-muted-foreground text-sm mb-3">
                   Can't find what you're looking for? Reach out and we'll get back to you.
                 </p>
                 <a
-                  href="mailto:help@colabsphere.dev"
-                  className="text-violet-400 font-medium hover:text-violet-300"
+                  href="mailto:info@colabsphere.com"
+                  className="hover-underline-accent text-foreground font-medium"
                 >
-                  help@colabsphere.dev
+                  info@colabsphere.com
                 </a>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </main>
 

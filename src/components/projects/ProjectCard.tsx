@@ -1,5 +1,3 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Users, Clock, MapPin, ArrowRight } from "lucide-react";
 
@@ -26,36 +24,31 @@ interface ProjectCardProps {
 }
 
 const difficultyColors = {
-  beginner:     "bg-emerald-950/60 text-emerald-400 border-emerald-800/50",
-  intermediate: "bg-amber-950/60 text-amber-400 border-amber-800/50",
-  advanced:     "bg-red-950/60 text-red-400 border-red-800/50",
+  beginner:     "text-emerald-700 dark:text-emerald-400",
+  intermediate: "text-amber-700 dark:text-amber-400",
+  advanced:     "text-red-700 dark:text-red-400",
 };
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
   return (
-    <article className="group relative flex flex-col rounded-2xl border border-border bg-card/50 backdrop-blur-sm p-6 shadow-[0_2px_8px_0_rgb(0_0_0/0.05)] dark:shadow-[0_2px_8px_0_rgb(0_0_0/0.5)] transition-all duration-300 hover:shadow-[0_8px_24px_-4px_rgb(0_0_0/0.1)] dark:hover:shadow-[0_8px_24px_-4px_rgb(0_0_0/0.6)] hover:-translate-y-2 hover:border-border/80 hover-shine overflow-visible">
-      {/* Animated top accent line — only visible on hover */}
-      <div className="absolute top-0 left-4 right-4 h-0.5 rounded-full overflow-hidden">
-        <div className="h-full w-0 bg-gradient-to-r from-violet-500 to-blue-500 transition-all duration-500 ease-out group-hover:w-full" />
-      </div>
-
+    <article className="panel p-6 flex flex-col h-full group relative transition-transform duration-300 hover:-translate-y-1">
       {/* Beginner Friendly Badge */}
       {project.isBeginnerFriendly && (
-        <div className="absolute -top-3 left-4 z-10">
-          <Badge className="bg-emerald-950/70 text-emerald-400 border border-emerald-800/50 shadow-md transition-transform duration-300 group-hover:scale-105">
+        <div className="absolute -top-3 left-4 z-10 bg-background px-2">
+          <span className="meta-label text-emerald-600 dark:text-emerald-400">
             ✨ Beginner Friendly
-          </Badge>
+          </span>
         </div>
       )}
 
       {/* Header */}
-      <div className="mb-4 flex items-start justify-between gap-4">
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div className="flex-1">
-          <h3 className="font-display text-lg font-semibold text-foreground group-hover:text-primary transition-colors duration-300 line-clamp-1">
+          <h3 className="font-serif text-xl font-bold group-hover:text-terracotta transition-colors duration-300 line-clamp-1 mb-2">
             {project.title}
           </h3>
-          <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-            <Avatar className="h-5 w-5 transition-transform duration-300 group-hover:scale-110">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground font-sans">
+            <Avatar className="h-6 w-6">
               <AvatarImage src={project.owner.avatar} />
               <AvatarFallback className="text-xs bg-muted text-muted-foreground">
                 {project.owner.name.charAt(0)}
@@ -68,52 +61,48 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             </span>
           </div>
         </div>
-        <Badge variant="outline" className={`${difficultyColors[project.difficulty]} transition-transform duration-300 group-hover:scale-105`}>
+        <span className={`meta-label ${difficultyColors[project.difficulty]}`}>
           {project.difficulty}
-        </Badge>
+        </span>
       </div>
 
       {/* Description */}
-      <p className="mb-4 text-sm text-muted-foreground line-clamp-2 flex-grow">
+      <p className="mb-6 text-sm text-muted-foreground line-clamp-3 flex-grow font-sans leading-relaxed">
         {project.description}
       </p>
 
       {/* Tech Stack */}
-      <div className="mb-4 flex flex-wrap gap-1.5">
+      <div className="mb-6 flex flex-wrap gap-2">
         {project.techStack.slice(0, 4).map((tech, i) => (
-          <Badge
+          <span
             key={tech}
-            variant="secondary"
-            className="text-xs font-normal transition-all duration-300 hover:bg-primary/10 hover:text-primary"
-            style={{ transitionDelay: `${i * 30}ms` }}
+            className="tag-inline border border-border px-2 py-1 transition-colors group-hover:border-foreground/20"
           >
             {tech}
-          </Badge>
+          </span>
         ))}
         {project.techStack.length > 4 && (
-          <Badge variant="secondary" className="text-xs font-normal">
+          <span className="tag-inline border border-border px-2 py-1">
             +{project.techStack.length - 4}
-          </Badge>
+          </span>
         )}
       </div>
 
       {/* Roles Needed */}
-      <div className="mb-4">
-        <p className="mb-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Looking for
-        </p>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="mb-8">
+        <p className="meta-label mb-2">Looking for</p>
+        <div className="flex flex-wrap gap-2">
           {project.rolesNeeded.map((role) => (
-            <Badge key={role} className="bg-violet-950/60 text-violet-300 border border-violet-800/50 text-xs transition-all duration-200 hover:bg-violet-950/80">
+            <span key={role} className="tag-inline bg-secondary/50 px-2 py-1">
               {role}
-            </Badge>
+            </span>
           ))}
         </div>
       </div>
 
       {/* Footer */}
-      <div className="mt-auto flex items-center justify-between pt-4 border-t border-border">
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+      <div className="mt-auto pt-4 border-t border-border flex items-center justify-between">
+        <div className="flex items-center gap-4 text-sm text-muted-foreground font-sans">
           <span className="flex items-center gap-1.5">
             <Users className="h-4 w-4" />
             {project.teamSize}/{project.maxTeamSize}
@@ -123,10 +112,10 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
             {project.duration}
           </span>
         </div>
-        <Button size="sm" className="gap-1 group-hover:gap-2 transition-all duration-300 group-hover:shadow-md">
+        <span className="text-sm font-semibold hover-underline group-hover:text-terracotta inline-flex items-center gap-1 uppercase tracking-widest text-foreground transition-colors">
           View
-          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-        </Button>
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </span>
       </div>
     </article>
   );

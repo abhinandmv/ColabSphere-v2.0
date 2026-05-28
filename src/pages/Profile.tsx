@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { X, Plus, Loader2, MapPin, Clock, Github, Linkedin } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -119,8 +118,8 @@ const Profile = () => {
       <Header />
 
       <main className="flex-1 container py-8 max-w-4xl">
-        <Card>
-          <CardHeader className="border-b border-border">
+        <div className="panel overflow-hidden">
+          <div className="p-6 md:p-8 border-b border-border">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-4">
                 <Avatar className="h-20 w-20">
@@ -134,10 +133,10 @@ const Profile = () => {
                     <Input
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="text-2xl font-display font-bold h-auto py-1 mb-1"
+                      className="text-2xl font-serif h-auto py-1 mb-1"
                     />
                   ) : (
-                    <h1 className="text-2xl font-display font-bold text-foreground">
+                    <h1 className="text-2xl font-serif text-foreground">
                       {user.name}
                     </h1>
                   )}
@@ -156,27 +155,27 @@ const Profile = () => {
               <div className="flex gap-2">
                 {isEditing ? (
                   <>
-                    <Button variant="outline" onClick={() => setIsEditing(false)}>
+                    <button className="btn-outline-editorial px-4 py-2" onClick={() => setIsEditing(false)}>
                       Cancel
-                    </Button>
-                    <Button onClick={handleSave} disabled={isSaving}>
+                    </button>
+                    <button className="btn-editorial px-4 py-2" onClick={handleSave} disabled={isSaving}>
                       {isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                       Save
-                    </Button>
+                    </button>
                   </>
                 ) : (
-                  <Button onClick={() => setIsEditing(true)}>Edit Profile</Button>
+                  <button className="btn-editorial px-4 py-2" onClick={() => setIsEditing(true)}>Edit Profile</button>
                 )}
               </div>
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent className="pt-6 space-y-6">
+          <div className="p-6 md:p-8 space-y-6">
             {/* Bio */}
             <div>
-              <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <label className="meta-label">
                 Bio
-              </Label>
+              </label>
               {isEditing ? (
                 <Textarea
                   value={formData.bio}
@@ -194,9 +193,9 @@ const Profile = () => {
 
             {/* Skills */}
             <div>
-              <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <label className="meta-label">
                 Skills
-              </Label>
+              </label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {formData.skills.map((skill) => (
                   <Badge key={skill} variant="secondary" className="gap-1">
@@ -218,9 +217,9 @@ const Profile = () => {
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill(newSkill))}
                       className="h-7 w-32"
                     />
-                    <Button size="sm" variant="outline" className="h-7" onClick={() => addSkill(newSkill)}>
+                    <button className="btn-outline-editorial px-2 py-1 h-7" onClick={() => addSkill(newSkill)}>
                       <Plus className="h-3 w-3" />
-                    </Button>
+                    </button>
                   </div>
                 )}
               </div>
@@ -245,9 +244,9 @@ const Profile = () => {
 
             {/* Interests */}
             <div>
-              <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+              <label className="meta-label">
                 Interests
-              </Label>
+              </label>
               <div className="mt-2 flex flex-wrap gap-2">
                 {formData.interests.map((interest) => (
                   <Badge key={interest} className="bg-primary/10 text-primary border-0 gap-1">
@@ -269,9 +268,9 @@ const Profile = () => {
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addInterest(newInterest))}
                       className="h-7 w-32"
                     />
-                    <Button size="sm" variant="outline" className="h-7" onClick={() => addInterest(newInterest)}>
+                    <button className="btn-outline-editorial px-2 py-1 h-7" onClick={() => addInterest(newInterest)}>
                       <Plus className="h-3 w-3" />
-                    </Button>
+                    </button>
                   </div>
                 )}
               </div>
@@ -297,9 +296,9 @@ const Profile = () => {
             {/* Links */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <label className="meta-label flex items-center gap-1">
                   <Github className="h-4 w-4" /> GitHub
-                </Label>
+                </label>
                 {isEditing ? (
                   <Input
                     value={formData.github}
@@ -320,9 +319,9 @@ const Profile = () => {
                 )}
               </div>
               <div>
-                <Label className="text-sm font-medium text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <label className="meta-label flex items-center gap-1">
                   <Linkedin className="h-4 w-4" /> LinkedIn
-                </Label>
+                </label>
                 {isEditing ? (
                   <Input
                     value={formData.linkedin}
@@ -343,8 +342,8 @@ const Profile = () => {
                 )}
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </main>
 
       <Footer />

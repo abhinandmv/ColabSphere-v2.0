@@ -105,22 +105,22 @@ export default function SavedProjects() {
 
                 {/* Search */}
                 <div className="mb-6 relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search saved projects..."
-                        className="pl-10"
+                        className="pl-10 rounded-none border-border"
                     />
                 </div>
 
                 {/* Projects Grid */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="flex flex-col gap-4">
                     {filteredProjects.map((project) => (
-                        <Card key={project.id} className="card-premium">
+                        <Card key={project.id} className="panel">
                             <CardHeader>
                                 <div className="flex items-start justify-between">
-                                    <CardTitle className="text-xl">{project.title}</CardTitle>
+                                    <CardTitle className="text-xl font-bold">{project.title}</CardTitle>
                                     <BookmarkButton
                                         projectId={project.id}
                                         isBookmarked={true}
@@ -135,18 +135,19 @@ export default function SavedProjects() {
                                 <div className="space-y-4">
                                     <div className="flex flex-wrap gap-2">
                                         {project.techStack.map((tech) => (
-                                            <Badge key={tech} variant="secondary">
+                                            <Badge key={tech} variant="outline" className="rounded-none bg-transparent">
                                                 {tech}
                                             </Badge>
                                         ))}
                                     </div>
 
-                                    <div className="flex items-center justify-between pt-2 border-t">
+                                    <div className="divider-rule mt-4 mb-2" />
+                                    <div className="flex items-center justify-between">
                                         <div className="text-sm text-muted-foreground">
                                             {project.teamSize}/{project.maxTeamSize} members
                                         </div>
                                         <Button
-                                            size="sm"
+                                            className="btn-outline-editorial"
                                             onClick={() => navigate(`/projects/${project.id}`)}
                                         >
                                             View Project

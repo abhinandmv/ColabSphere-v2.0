@@ -1,9 +1,6 @@
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 interface Story {
   title: string;
@@ -53,7 +50,7 @@ const SuccessStories = () => {
       <main className="flex-1 container py-16">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="text-4xl font-display font-bold mb-4">
+            <h1 className="editorial-heading text-5xl mb-4">
               Success Stories
             </h1>
             <p className="text-xl text-muted-foreground">
@@ -63,53 +60,49 @@ const SuccessStories = () => {
 
           <div className="grid gap-6 md:grid-cols-1 mb-16">
             {stories.map((story) => (
-              <Card key={story.title}>
-                <CardContent className="pt-6">
-                  <div className="flex flex-wrap items-center gap-3 mb-3">
-                    <h2 className="font-semibold text-xl">{story.title}</h2>
-                    <Badge variant="secondary">{story.badge}</Badge>
-                  </div>
+              <div key={story.title} className="panel p-8">
+                <div className="flex flex-wrap items-center gap-3 mb-3">
+                  <h2 className="editorial-heading text-3xl">{story.title}</h2>
+                  <span className="meta-label bg-foreground/5 px-2 py-1">{story.badge}</span>
+                </div>
 
-                  <p className="text-muted-foreground mb-4">
-                    {story.description}
+                <p className="text-muted-foreground mb-4">
+                  {story.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {story.tech.map((t) => (
+                    <span key={t} className="text-xs font-mono text-terracotta border border-border px-2 py-1">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <blockquote className="border-l-[3px] border-terracotta pl-5">
+                  <p className="font-serif italic text-lg text-foreground mb-2">
+                    "{story.quote}"
                   </p>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {story.tech.map((t) => (
-                      <Badge key={t} variant="outline">
-                        {t}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <blockquote className="border-l-2 border-primary pl-4">
-                    <p className="italic text-muted-foreground">
-                      "{story.quote}"
-                    </p>
-                    <p className="text-sm font-medium mt-1">
-                      — {story.attribution}
-                    </p>
-                  </blockquote>
-                </CardContent>
-              </Card>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    — {story.attribution}
+                  </p>
+                </blockquote>
+              </div>
             ))}
           </div>
 
           {/* CTA */}
           <div className="text-center">
-            <Card>
-              <CardContent className="pt-8 pb-8">
-                <h2 className="text-2xl font-display font-bold mb-3">
-                  Your project could be next
-                </h2>
-                <p className="text-muted-foreground mb-6">
-                  Join thousands of developers building together on ColabSphere.
-                </p>
-                <Button asChild size="lg">
-                  <Link to="/projects/new">Start a Project</Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="panel-ruled p-12">
+              <h2 className="editorial-heading text-3xl mb-3">
+                Your project could be next
+              </h2>
+              <p className="text-muted-foreground mb-6">
+                Join thousands of developers building together on ColabSphere.
+              </p>
+              <Link to="/projects/new" className="btn-editorial">
+                Start a Project
+              </Link>
+            </div>
           </div>
         </div>
       </main>

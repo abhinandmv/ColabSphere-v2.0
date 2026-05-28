@@ -122,22 +122,21 @@ const Projects = () => {
         {/* Header */}
         <div
           ref={headerReveal.ref}
-          className={`flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+          className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
         >
           <div>
-            <h1 className="text-3xl font-display font-bold text-foreground">
-              Browse Projects
-            </h1>
-            <p className="text-muted-foreground mt-1">
+            <h1 className="mb-4">Browse Projects</h1>
+            <hr className="divider-rule-strong w-24 mb-4" />
+            <p className="text-xl text-muted-foreground font-serif">
               Find your next team and build something amazing
             </p>
           </div>
           {user && (
             <Link to="/projects/new">
-              <Button className="gap-2 hover-lift">
+              <button className="btn-editorial flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Create Project
-              </Button>
+              </button>
             </Link>
           )}
         </div>
@@ -177,25 +176,27 @@ const Projects = () => {
 
         {/* Projects Grid */}
         {error ? (
-          <div className="text-center py-16 animate-fade-in">
-            <p className="text-destructive mb-4">{error}</p>
-            <Button variant="outline" onClick={() => window.location.reload()}>
+          <div className="panel p-16 text-center animate-fade-in">
+            <p className="text-destructive mb-6 font-sans">{error}</p>
+            <button className="btn-outline-editorial" onClick={() => window.location.reload()}>
               Retry
-            </Button>
+            </button>
           </div>
         ) : isLoading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="border rounded-lg p-6 space-y-4 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }}>
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <div className="flex gap-2">
-                  <Skeleton className="h-6 w-16" />
-                  <Skeleton className="h-6 w-16" />
-                  <Skeleton className="h-6 w-16" />
+              <div key={i} className="panel p-6 space-y-6 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }}>
+                <div className="space-y-3">
+                  <div className="h-7 w-3/4 bg-muted rounded" />
+                  <div className="h-4 w-full bg-muted/50 rounded" />
+                  <div className="h-4 w-full bg-muted/50 rounded" />
                 </div>
-                <Skeleton className="h-10 w-full" />
+                <div className="flex gap-2">
+                  <div className="h-6 w-16 bg-muted/50 rounded" />
+                  <div className="h-6 w-16 bg-muted/50 rounded" />
+                  <div className="h-6 w-16 bg-muted/50 rounded" />
+                </div>
+                <div className="h-10 w-full bg-muted/30 rounded mt-auto" />
               </div>
             ))}
           </div>
@@ -273,11 +274,11 @@ const Projects = () => {
             )}
           </>
         ) : (
-          <div className="text-center py-16 animate-fade-in">
-            <p className="text-muted-foreground mb-4">No projects found matching your criteria.</p>
-            <Button variant="outline" onClick={clearFilters} className="hover-lift">
+          <div className="panel p-16 text-center animate-fade-in">
+            <p className="text-muted-foreground mb-6 font-serif text-lg">No projects found matching your criteria.</p>
+            <button className="btn-outline-editorial" onClick={clearFilters}>
               Clear filters
-            </Button>
+            </button>
           </div>
         )}
       </main>

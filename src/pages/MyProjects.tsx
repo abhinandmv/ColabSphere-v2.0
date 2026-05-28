@@ -63,28 +63,28 @@ const MyProjects = () => {
                         {/* Created Projects */}
                         <section className="mb-16">
                             <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-xl font-semibold">Created by You</h2>
+                                <h2 className="text-xl font-bold">Created by You</h2>
                                 <Link to="/projects/new">
-                                    <Button size="sm">Create Project</Button>
+                                    <Button size="sm" className="btn-editorial">Create Project</Button>
                                 </Link>
                             </div>
 
                             {ownedProjects.length === 0 ? (
-                                <div className="rounded-lg border border-dashed p-6 text-center">
+                                <div className="panel p-8 text-center">
                                     <p className="text-muted-foreground mb-4">
                                         You haven’t created any projects yet.
                                     </p>
                                     <Link to="/projects/new">
-                                        <Button>Create your first project</Button>
+                                        <Button className="btn-editorial">Create your first project</Button>
                                     </Link>
                                 </div>
                             ) : (
-                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                <div className="flex flex-col gap-4">
                                     {ownedProjects.map((project) => (
                                         <Link
                                             key={project.id}
                                             to={`/projects/${project.id}`}
-                                            className="block hover-lift transition-all duration-300"
+                                            className="block"
                                         >
                                             <ProjectCard project={project} />
                                         </Link>
@@ -95,28 +95,28 @@ const MyProjects = () => {
 
                         {/* Joined Projects */}
                         <section>
-                            <h2 className="text-xl font-semibold mb-4">
+                            <h2 className="text-xl font-bold mb-4">
                                 Joined Projects
                             </h2>
 
                             {joinedProjects.length === 0 ? (
-                                <div className="rounded-lg border border-dashed p-6 text-center">
+                                <div className="panel p-8 text-center">
                                     <p className="text-muted-foreground mb-4">
                                         You haven’t joined any projects yet.
                                     </p>
                                     <Link to="/projects">
-                                        <Button variant="outline">
+                                        <Button className="btn-outline-editorial">
                                             Browse projects to join
                                         </Button>
                                     </Link>
                                 </div>
                             ) : (
-                                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                                <div className="flex flex-col gap-4">
                                     {joinedProjects.map((project) => (
                                         <Link
                                             key={project.id}
                                             to={`/projects/${project.id}`}
-                                            className="block hover-lift transition-all duration-300"
+                                            className="block"
                                         >
                                             <ProjectCard project={project} />
                                         </Link>
