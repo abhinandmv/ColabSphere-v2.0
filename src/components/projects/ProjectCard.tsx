@@ -31,7 +31,7 @@ const difficultyColors = {
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
   return (
-    <article className="panel p-6 flex flex-col h-full group relative transition-transform duration-300 hover:-translate-y-1">
+    <article className="panel p-4 sm:p-6 flex flex-col h-full group relative transition-transform duration-300 hover:-translate-y-1">
       {/* Beginner Friendly Badge */}
       {project.isBeginnerFriendly && (
         <div className="absolute -top-3 left-4 z-10 bg-background px-2">
@@ -42,7 +42,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
       )}
 
       {/* Header */}
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-4 sm:mb-6 flex items-start justify-between gap-4">
         <div className="flex-1">
           <h3 className="font-serif text-xl font-bold group-hover:text-terracotta transition-colors duration-300 line-clamp-1 mb-2">
             {project.title}
@@ -67,12 +67,12 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
       </div>
 
       {/* Description */}
-      <p className="mb-6 text-sm text-muted-foreground line-clamp-3 flex-grow font-sans leading-relaxed">
+      <p className="mb-4 sm:mb-6 text-sm text-muted-foreground line-clamp-3 flex-grow font-sans leading-relaxed">
         {project.description}
       </p>
 
       {/* Tech Stack */}
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-4 sm:mb-6 flex flex-wrap gap-2">
         {project.techStack.slice(0, 4).map((tech, i) => (
           <span
             key={tech}
@@ -89,7 +89,7 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
       </div>
 
       {/* Roles Needed */}
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         <p className="meta-label mb-2">Looking for</p>
         <div className="flex flex-wrap gap-2">
           {project.rolesNeeded.map((role) => (

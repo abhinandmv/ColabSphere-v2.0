@@ -122,12 +122,12 @@ const Projects = () => {
         {/* Header */}
         <div
           ref={headerReveal.ref}
-          className={`flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+          className={`flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
         >
           <div>
             <h1 className="mb-4">Browse Projects</h1>
             <hr className="divider-rule-strong w-24 mb-4" />
-            <p className="text-xl text-muted-foreground font-serif">
+            <p className="text-lg sm:text-xl text-muted-foreground font-serif">
               Find your next team and build something amazing
             </p>
           </div>
@@ -142,41 +142,43 @@ const Projects = () => {
         </div>
 
         {/* Filters */}
-        <div className="mb-6 flex gap-4 animate-fade-in" style={{ animationDelay: '0.1s' }}>
+        <div className="mb-4 sm:mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 animate-fade-in" style={{ animationDelay: '0.1s' }}>
           <SearchBar
             onSearch={setSearchQuery}
             placeholder="Search projects, skills, or topics..."
-            className="flex-1"
+            className="w-full sm:flex-1"
           />
-          <FilterPanel
-            filters={{
-              difficulty: difficultyFilter === "all" ? undefined : difficultyFilter,
-              status: statusFilter === "all" ? undefined : statusFilter,
-              techStack: selectedTech
-            }}
-            onFilterChange={(newFilters) => {
-              setDifficultyFilter(newFilters.difficulty || "all");
-              setStatusFilter(newFilters.status || "all");
-              setSelectedTech(newFilters.techStack);
-            }}
-            activeFilterCount={
-              (difficultyFilter !== "all" ? 1 : 0) +
-              (statusFilter !== "all" ? 1 : 0) +
-              selectedTech.length
-            }
-          />
+          <div className="flex items-center gap-3">
+            <FilterPanel
+              filters={{
+                difficulty: difficultyFilter === "all" ? undefined : difficultyFilter,
+                status: statusFilter === "all" ? undefined : statusFilter,
+                techStack: selectedTech
+              }}
+              onFilterChange={(newFilters) => {
+                setDifficultyFilter(newFilters.difficulty || "all");
+                setStatusFilter(newFilters.status || "all");
+                setSelectedTech(newFilters.techStack);
+              }}
+              activeFilterCount={
+                (difficultyFilter !== "all" ? 1 : 0) +
+                (statusFilter !== "all" ? 1 : 0) +
+                selectedTech.length
+              }
+            />
 
-          {hasActiveFilters && !isLoading && (
-            <Button variant="ghost" onClick={clearFilters} className="h-12 px-4 hover-lift">
-              <X className="h-4 w-4 mr-2" />
-              Clear
-            </Button>
-          )}
+            {hasActiveFilters && !isLoading && (
+              <Button variant="ghost" onClick={clearFilters} className="h-10 sm:h-12 px-3 sm:px-4 hover-lift whitespace-nowrap">
+                <X className="h-4 w-4 mr-2" />
+                Clear
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Projects Grid */}
         {error ? (
-          <div className="panel p-16 text-center animate-fade-in">
+          <div className="panel p-8 sm:p-16 text-center animate-fade-in">
             <p className="text-destructive mb-6 font-sans">{error}</p>
             <button className="btn-outline-editorial" onClick={() => window.location.reload()}>
               Retry
@@ -185,7 +187,7 @@ const Projects = () => {
         ) : isLoading ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="panel p-6 space-y-6 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }}>
+              <div key={i} className="panel p-4 sm:p-6 space-y-6 animate-shimmer" style={{ animationDelay: `${i * 100}ms` }}>
                 <div className="space-y-3">
                   <div className="h-7 w-3/4 bg-muted rounded" />
                   <div className="h-4 w-full bg-muted/50 rounded" />
@@ -274,7 +276,7 @@ const Projects = () => {
             )}
           </>
         ) : (
-          <div className="panel p-16 text-center animate-fade-in">
+          <div className="panel p-8 sm:p-16 text-center animate-fade-in">
             <p className="text-muted-foreground mb-6 font-serif text-lg">No projects found matching your criteria.</p>
             <button className="btn-outline-editorial" onClick={clearFilters}>
               Clear filters

@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProjectCardSkeleton() {
     return (
-        <div className="card-premium p-6">
+        <div className="card-premium p-4 sm:p-6">
             <div className="flex items-start justify-between mb-4">
                 <Skeleton className="h-6 w-3/4" />
                 <Skeleton className="h-5 w-16" />

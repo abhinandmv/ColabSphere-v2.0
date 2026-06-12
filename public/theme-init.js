@@ -1,9 +1,11 @@
 (function () {
   try {
-    var t = localStorage.getItem("theme");
+    var t = localStorage.getItem("colabsphere-theme");
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     if (
       t === "dark" ||
-      (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)
+      !t || // default to dark when no stored preference
+      (t === "system" && prefersDark)
     ) {
       document.documentElement.classList.add("dark");
     } else {

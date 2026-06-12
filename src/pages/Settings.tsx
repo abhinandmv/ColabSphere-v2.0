@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate, Link } from "react-router-dom";
 import { useUser, useClerk } from "@clerk/react";
-import { Loader2, Shield, Trash2, User, Lock, HeadphonesIcon, Mail, BookOpen } from "lucide-react";
+import { Loader2, Shield, Trash2, User, Lock, HeadphonesIcon, Mail, BookOpen, Package } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { api } from "@/lib/api";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,19 +93,54 @@ const Settings = () => {
     }
   };
 
-  const handleDeleteAccount = async () => {
+  const handleRequestDeletion = async () => {
     setDeleteLoading(true);
     try {
+      // Backend first while Clerk token is still valid (identifies the user for data cleanup)
+      await api.requestAccountDeletion();
+
+      // Then revoke Clerk auth
       await clerkUser?.delete();
       await signOut();
       navigate("/");
+      toast({
+        title: "Deletion requested",
+        description: "Your account deletion has been processed. Data will be fully removed within 30 days per our policy.",
+      });
     } catch (err: any) {
       toast({
-        title: "Failed to delete account",
-        description: err?.errors?.[0]?.message || err?.message || "An error occurred.",
+        title: "Failed to request deletion",
+        description: err?.errors?.[0]?.message || err?.message || "An error occurred. Please contact support.",
         variant: "destructive",
       });
+    } finally {
+      // Always reset in case of partial failure or success (navigate unmounts anyway)
       setDeleteLoading(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    try {
+      const data = await api.exportMyData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "colabsphere-my-data.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast({
+        title: "Data exported",
+        description: "Your personal data has been downloaded as JSON.",
+      });
+    } catch (err: any) {
+      toast({
+        title: "Export failed",
+        description: err?.message || "Could not export your data. Please try again or contact support.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -260,7 +296,7 @@ const Settings = () => {
                   href="mailto:support@colabsphere.com"
                   className="text-sm text-violet-400 hover:text-violet-300"
                 >
-                  support@colabsphere.com
+                  info@colabsphere.com
                 </a>
               </div>
               <Separator />
@@ -281,56 +317,80 @@ const Settings = () => {
             </div>
           </div>
 
-          {/* Danger Zone card */}
-          <div className="panel p-6 md:p-8 border-destructive">
+          {/* Data Rights card */}
+          <div className="panel p-6 md:p-8">
             <div className="mb-6">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center bg-destructive/10 text-destructive rounded-sm">
-                  <Trash2 className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center bg-muted text-foreground rounded-sm">
+                  <Package className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-serif text-destructive">Danger Zone</h2>
-                  <p className="text-sm text-muted-foreground">Irreversible account actions</p>
+                  <h2 className="text-xl font-serif">Your Data Rights</h2>
+                  <p className="text-sm text-muted-foreground">Export or request deletion of your data</p>
                 </div>
               </div>
               <hr className="divider-rule mt-6" />
             </div>
-            <div>
+            <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <p className="font-medium">Delete Account</p>
+                  <p className="font-medium">Export Your Data</p>
                   <p className="text-sm text-muted-foreground">
-                    Permanently delete your account and all data. This action cannot be undone.
+                    Download a JSON copy of your profile, projects, XP history, chats, files metadata, and more.
+                  </p>
+                </div>
+                <button
+                  onClick={handleExportData}
+                  className="btn-outline-editorial px-4 py-2 shrink-0"
+                >
+                  Download My Data
+                </button>
+              </div>
+
+              <Separator />
+
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div>
+                  <p className="font-medium">Request Account Deletion</p>
+                  <p className="text-sm text-muted-foreground">
+                    This will start the deletion process. Chats you sent will be anonymized, solo projects fully deleted, and projects with teams will automatically trigger the voting system. Your data will be removed within 30 days.
                   </p>
                 </div>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <button className="btn-editorial bg-destructive border-destructive text-destructive-foreground shrink-0 hover:bg-destructive hover:border-destructive">
-                      Delete Account
+                    <button className="btn-editorial bg-destructive border-destructive text-destructive-foreground shrink-0 hover:bg-destructive hover:border-destructive mt-1">
+                      Request Deletion
                     </button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This will permanently delete your account and remove all associated
-                        data from our servers. This action cannot be undone.
+                      <AlertDialogTitle>Request permanent account deletion?</AlertDialogTitle>
+                      <AlertDialogDescription className="space-y-2 text-left">
+                        <p>This action will:</p>
+                        <ul className="list-disc pl-5 text-sm">
+                          <li>Anonymize all chat messages you sent (shown as "Deleted User").</li>
+                          <li>Fully delete any solo projects you own (including all files and data).</li>
+                          <li>Automatically trigger the project deletion voting system for projects with active team members.</li>
+                          <li>Remove your profile, bookmarks, join requests, XP history, activities, and team memberships.</li>
+                          <li>Delete all files you uploaded (DB records and physical files).</li>
+                        </ul>
+                        <p className="pt-2">Your account deletion will be processed within 30 days as described in our Privacy Policy and Terms. This cannot be undone.</p>
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel disabled={deleteLoading}>Cancel</AlertDialogCancel>
                       <AlertDialogAction
-                        onClick={handleDeleteAccount}
+                        onClick={handleRequestDeletion}
                         disabled={deleteLoading}
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                       >
                         {deleteLoading ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Deleting…
+                            Processing…
                           </>
                         ) : (
-                          "Yes, delete my account"
+                          "Yes, request deletion"
                         )}
                       </AlertDialogAction>
                     </AlertDialogFooter>

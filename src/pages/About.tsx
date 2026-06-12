@@ -421,15 +421,11 @@ const About = () => {
               </Badge>
               <Badge variant="outline" className="gap-2">
                 <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                Node.js / Express
-              </Badge>
-              <Badge variant="outline" className="gap-2">
-                <span className="h-2 w-2 rounded-full bg-green-500"></span>
                 MongoDB Atlas
               </Badge>
               <Badge variant="outline" className="gap-2">
                 <span className="h-2 w-2 rounded-full bg-orange-500"></span>
-                WebSockets
+                WebSockets (FastAPI + Redis)
               </Badge>
               <Badge variant="outline" className="gap-2">
                 <span className="h-2 w-2 rounded-full bg-primary"></span>
@@ -437,7 +433,7 @@ const About = () => {
               </Badge>
               <Badge variant="outline" className="gap-2">
                 <span className="h-2 w-2 rounded-full bg-purple-500"></span>
-                Vercel + Railway
+                Google Cloud Platform (Mumbai) + MongoDB Atlas
               </Badge>
               <Badge variant="outline" className="gap-2">
                 <span className="h-2 w-2 rounded-full bg-yellow-500"></span>

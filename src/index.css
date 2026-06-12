@@ -206,6 +206,68 @@
     background: hsl(18 62% 50% / 0.3);
     color: hsl(36 16% 95%);
   }
+
+  /* ── Mobile-first overrides (desktop untouched) ───────────────────────── */
+  @media (max-width: 639px) {
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    /* Reduce large editorial vertical rhythm on phones */
+    main .container.py-16,
+    main .container.py-12 {
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+
+    /* Smaller hero-like and page titles on mobile */
+    h1.editorial-heading.text-5xl,
+    h1.text-5xl {
+      font-size: 2rem !important; /* ~32px, readable + less wrap */
+      line-height: 1.1 !important;
+      margin-bottom: 0.75rem !important;
+    }
+
+    h1.editorial-heading.text-6xl {
+      font-size: 2.25rem !important;
+      line-height: 1.1 !important;
+    }
+
+    /* Tighter section headers */
+    .text-xl.text-muted-foreground.font-serif {
+      font-size: 1rem !important;
+    }
+
+    /* Ensure no horizontal overflow */
+    html, body {
+      overflow-x: hidden;
+    }
+
+    /* Better base tap targets for common interactive */
+    a, button:not([class*="h-"]):not([class*="min-h-"]) {
+      min-height: 44px;
+    }
+
+    /* Editorial buttons get reliable 48px min touch target on mobile */
+    .btn-editorial,
+    .btn-terracotta,
+    .btn-outline-editorial {
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Slightly tighter tags on mobile */
+    .tag-inline {
+      font-size: 0.65rem;
+      padding-left: 0.375rem;
+      padding-right: 0.375rem;
+      padding-top: 0.125rem;
+      padding-bottom: 0.125rem;
+    }
+  }
 }
 
 /* =========================================
@@ -246,7 +308,7 @@
 
   /* ── Section band (horizontal content strip) */
   .section-band {
-    @apply border-y border-border py-16 md:py-20;
+    @apply border-y border-border py-10 sm:py-16 md:py-20;
   }
 
   /* ── Meta label (uppercase tracking) ──────── */
@@ -257,7 +319,7 @@
 
   /* ── Section number (large faded marker) ──── */
   .section-number {
-    @apply text-7xl md:text-8xl font-sans font-bold;
+    @apply text-[56px] sm:text-7xl md:text-8xl font-sans font-bold;
     color: hsl(var(--foreground) / 0.06);
     line-height: 1;
     letter-spacing: -0.04em;

@@ -62,3 +62,58 @@ desktop.ini
 .cache/
 .eslintcache
 .stylelintcache
+
+# ── Python / Backend ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+backend/venv/
+backend/.venv/
+
+# Backend specific
+uploads/
+*.log
+backend/app/__pycache__/
+backend/app/*.pyc
+
+# Alembic / migrations (if generated files)
+alembic/versions/*.pyc
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+# Google Cloud / deployment artifacts
+.gcloudignore
+app.yaml
+service-account*.json
+
+# Local data / temp
+.DS_Store
+*.sqlite
+*.db
+
+# Old Node backend (if still present)
+backend/src/node_modules/
+backend/src/.env

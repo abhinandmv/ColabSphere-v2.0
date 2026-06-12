@@ -40,19 +40,19 @@ const Community = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      <main className="flex-1 container py-16">
+      <main className="flex-1 container py-10 sm:py-16">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="editorial-heading text-5xl mb-4">Join the Community</h1>
-            <p className="text-xl text-muted-foreground">
+            <h1 className="editorial-heading text-4xl sm:text-5xl mb-4">Join the Community</h1>
+            <p className="text-lg sm:text-xl text-muted-foreground">
               Connect with thousands of developers building amazing things
             </p>
           </div>
 
-          <div className="grid gap-4 grid-cols-3 mb-12">
+          <div className="grid gap-3 sm:gap-4 grid-cols-3 mb-8 sm:mb-12">
             {stats.map((stat) => (
-              <div key={stat.label} className="panel p-6 text-center">
-                <p className="editorial-heading text-4xl mb-1">{stat.value}</p>
+              <div key={stat.label} className="panel p-4 sm:p-6 text-center">
+                <p className="editorial-heading text-3xl sm:text-4xl mb-1">{stat.value}</p>
                 <p className="meta-label">{stat.label}</p>
               </div>
             ))}

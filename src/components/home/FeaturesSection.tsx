@@ -30,7 +30,7 @@ const FeaturesSection = () => {
     <section className="section-band relative bg-background" ref={ref}>
       <div className="container">
         
-        <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
+        <div className="mb-8 sm:mb-16 flex flex-col md:flex-row md:items-end justify-between gap-6 sm:gap-8">
           <div>
             <span className="meta-label mb-4 block">02 — The Process</span>
             <h2 className="font-display text-4xl md:text-5xl lg:text-6xl text-foreground">
@@ -46,13 +46,13 @@ const FeaturesSection = () => {
           {features.map((feature, i) => (
             <div 
               key={i}
-              className={`p-8 lg:p-10 border-b lg:border-b-0 border-border transition-all duration-700
+              className={`p-6 sm:p-8 lg:p-10 border-b lg:border-b-0 border-border transition-all duration-700
                 ${i !== features.length - 1 ? 'lg:border-r' : ''}
                 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
               `}
               style={{ transitionDelay: `${i * 150}ms` }}
             >
-              <div className="text-3xl font-light text-muted-foreground mb-12 font-sans tracking-tighter">
+              <div className="text-3xl font-light text-muted-foreground mb-8 sm:mb-12 font-sans tracking-tighter">
                 {feature.num}
               </div>
               <h3 className="font-display text-xl mb-4 text-foreground">

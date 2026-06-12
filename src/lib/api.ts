@@ -4,7 +4,7 @@
  * Call setTokenGetter(fn) once inside the ClerkProvider tree.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 // ── Token injection ────────────────────────────────────────────────────────────
 
@@ -95,6 +95,16 @@ class ApiClient {
 
   async getUserById(userId: string) {
     return this.request<any>(`/users/${userId}`);
+  }
+
+  async exportMyData() {
+    return this.request<any>("/users/me/export");
+  }
+
+  async requestAccountDeletion() {
+    return this.request<any>("/users/me/request-deletion", {
+      method: "POST",
+    });
   }
 
   // ── Projects ───────────────────────────────────────────────────────────────

@@ -35,7 +35,7 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-foreground bg-background">
-      <div className="container flex h-32 items-center justify-between py-4">
+      <div className="container flex h-20 md:h-32 items-center justify-between py-3 md:py-4">
         {/* Logo */}
         <Logo size="lg" linkTo="/" />
 
@@ -190,7 +190,7 @@ const Header = () => {
           <nav className="flex flex-col">
             <Link
               to="/projects"
-              className="ruled-item px-6 py-4 meta-label"
+              className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
               onClick={() => setIsMenuOpen(false)}
             >
               Projects
@@ -200,41 +200,41 @@ const Header = () => {
               <>
                 <Link
                   to="/dashboard"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Dashboard
                 </Link>
                 <Link
                   to="/my-projects"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   My Work
                 </Link>
                 <Link
                   to="/saved-projects"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Saved Projects
                 </Link>
                 <Link
                   to="/profile"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Profile
                 </Link>
                 <Link
                   to="/settings"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Settings
                 </Link>
                 <button
-                  className="ruled-item px-6 py-4 meta-label text-left text-terracotta"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label text-left text-terracotta"
                   onClick={() => {
                     handleLogout();
                     setIsMenuOpen(false);
@@ -249,21 +249,21 @@ const Header = () => {
               <>
                 <Link
                   to="/how-it-works"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   How It Works
                 </Link>
                 <Link
                   to="/about"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   About
                 </Link>
                 <Link
                   to="/login"
-                  className="ruled-item px-6 py-4 meta-label"
+                  className="ruled-item px-6 py-4 min-h-[48px] flex items-center meta-label"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Log In

@@ -344,7 +344,7 @@ const ProjectDetail = () => {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
-            <div className="panel p-8">
+            <div className="panel p-4 sm:p-6 md:p-8">
               <div className="mb-8">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
@@ -452,7 +452,7 @@ const ProjectDetail = () => {
 
             {/* Join Requests (Owner View) */}
             {isOwner && joinRequests.filter((r) => r.status === "pending").length > 0 && (
-              <div className="panel p-8">
+              <div className="panel p-4 sm:p-6 md:p-8">
                 <div className="mb-6">
                   <h2 className="font-serif text-2xl">Pending Requests</h2>
                   <hr className="divider-rule mt-4" />

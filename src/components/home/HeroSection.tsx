@@ -4,13 +4,13 @@ import TextReveal from "@/components/animations/TextReveal";
 
 const HeroSection = () => {
   return (
-    <section className="relative overflow-hidden bg-background py-20 md:py-32 border-b border-foreground">
+    <section className="relative overflow-hidden bg-background py-12 sm:py-16 md:py-32 border-b border-foreground">
       <div className="container">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
           
           {/* Centered Content */}
           <div className="relative z-10">
-            <h1 className="font-display text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.05] mb-8">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-8xl text-foreground leading-[1.05] mb-6 sm:mb-8">
               <div className="overflow-hidden">
                 <TextReveal text="Build together." delay={100} />
               </div>
@@ -20,7 +20,7 @@ const HeroSection = () => {
             </h1>
             
             <div className="max-w-2xl mx-auto">
-              <p className="text-lg md:text-xl text-muted-foreground mb-10 font-serif leading-relaxed reveal visible" style={{ transitionDelay: "500ms" }}>
+              <p className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 sm:mb-10 font-serif leading-relaxed reveal visible" style={{ transitionDelay: "500ms" }}>
                 ColabSphere connects builders worldwide to collaborate on real projects, grow skills, and create portfolios with impact.
               </p>
               

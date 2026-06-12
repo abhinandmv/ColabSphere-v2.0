@@ -191,7 +191,7 @@ export default function Leaderboard() {
             <h3 className="font-semibold text-sm mb-3 flex items-center gap-2">
               <Star className="h-4 w-4 text-primary" /> How to earn XP
             </h3>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-muted-foreground">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-muted-foreground">
               <div className="flex justify-between"><span>Create a project</span><span className="font-medium text-foreground">+20 XP</span></div>
               <div className="flex justify-between"><span>Complete onboarding</span><span className="font-medium text-foreground">+25 XP</span></div>
               <div className="flex justify-between"><span>Join a team</span><span className="font-medium text-foreground">+15 XP</span></div>

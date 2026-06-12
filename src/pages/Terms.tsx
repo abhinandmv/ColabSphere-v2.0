@@ -9,7 +9,7 @@ const Terms = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      <main className="flex-1 container py-16">
+      <main className="flex-1 container py-10 sm:py-16">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-12">
@@ -23,11 +23,11 @@ const Terms = () => {
             <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                Effective: June 1, 2025
+                Effective: June 1, 2026
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                Last updated: June 1, 2025
+                Last updated: June 13, 2026
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-4 w-4" />
@@ -101,16 +101,16 @@ const Terms = () => {
             <div className="panel">
               <div className="p-6 space-y-4">
                 <p className="text-muted-foreground leading-relaxed">
-                  You must be at least <strong className="text-foreground">13 years of age</strong> to use ColabSphere. By using the Platform, you represent and warrant that:
+                  ColabSphere is intended solely for users aged <strong className="text-foreground">18 and above</strong>. By using the Platform, you represent and warrant that:
                 </p>
                 <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
-                  <li>You are at least 13 years old (or the age of digital consent in your jurisdiction, whichever is higher);</li>
+                  <li>You are at least 18 years old;</li>
                   <li>You have the legal capacity to enter into a binding contract;</li>
                   <li>You are not barred from receiving services under applicable law;</li>
                   <li>You will comply with these Terms at all times.</li>
                 </ul>
                 <p className="text-muted-foreground leading-relaxed">
-                  ColabSphere does not knowingly collect or solicit personal information from anyone under the age of 13. If we become aware that a user is under 13, we will promptly terminate that account and delete associated data.
+                  We do not knowingly collect data from anyone under 18. If we become aware that a user is under 18, we will promptly terminate that account and delete associated data.
                 </p>
               </div>
             </div>
@@ -179,7 +179,7 @@ const Terms = () => {
           <section id="s5" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
               <span className="meta-label bg-foreground/5 px-2 py-1">05</span>
-              <h2 className="editorial-heading text-3xl">Prohibited Conduct</h2>
+              <h2 className="editorial-heading text-3xl">Pro hibited Conduct</h2>
             </div>
             <div className="panel">
               <div className="p-6 space-y-4">
@@ -210,7 +210,7 @@ const Terms = () => {
                     <li>Uploading malicious files, malware, or code designed to harm the Platform or its users.</li>
                   </ul>
                 </div>
-
+                   
                 <div>
                   <h3 className="editorial-heading text-xl mb-2">Legal Violations</h3>
                   <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
@@ -385,7 +385,7 @@ const Terms = () => {
             <div className="panel">
               <div className="p-6 space-y-4">
                 <p className="text-muted-foreground leading-relaxed">
-                  ColabSphere integrates with third-party services including Clerk (authentication), MongoDB Atlas (database), Vercel (hosting), and Railway/Render (backend infrastructure). Your use of these services is governed by their respective terms of service and privacy policies.
+                  ColabSphere integrates with third-party services including Clerk (authentication), MongoDB Atlas (database), and Google Cloud Platform (hosting and infrastructure in the Mumbai, India region). Your use of these services is governed by their respective terms of service and privacy policies. Google Cloud processes and stores data in accordance with its Cloud Data Processing Addendum.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
                   The Platform may contain links to external websites or resources. We do not control, endorse, or accept responsibility for any third-party content, products, or services. Accessing third-party links is at your own risk.
@@ -483,7 +483,7 @@ const Terms = () => {
                 <div>
                   <h3 className="editorial-heading text-xl mb-2">By You</h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    You may delete your account at any time from your Settings page. Upon deletion, your personal data will be removed within 30 days as described in our Privacy Policy. Note that content you have contributed to team chats or shared projects may persist in an anonymized or attributed form.
+                    You may delete your account at any time from your Settings page. Chat messages you sent will be deleted or anonymized (shown as 'Deleted User') within 30 days of account deletion. Project content you created will be handled per the project deletion process. Your personal data will be removed within 30 days as described in our Privacy Policy.
                   </p>
                 </div>
 
@@ -513,11 +513,14 @@ const Terms = () => {
             <div className="panel">
               <div className="p-6 space-y-4">
                 <p className="text-muted-foreground leading-relaxed">
-                  These Terms shall be governed by and construed in accordance with applicable laws, without regard to conflict of law principles. For users in the European Union, your statutory consumer rights under applicable EU law are not affected by these Terms.
+                  These Terms shall be governed by and construed in accordance with the laws of India. Any disputes arising under these Terms shall be subject to the exclusive jurisdiction of the courts of Ghaziabad, India.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
                   We encourage users to resolve disputes amicably by contacting us at{" "}
-                  <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a> before initiating any formal legal proceedings. If a dispute cannot be resolved informally, it shall be subject to binding arbitration or the courts of the applicable jurisdiction, as permitted by law.
+                  <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a> before initiating any formal legal proceedings. If a dispute cannot be resolved informally, it shall be subject to the courts of Ghaziabad, India.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Users in India are additionally protected under the Digital Personal Data Protection Act, 2023. Indian users may exercise their rights as described in our Privacy Policy.
                 </p>
               </div>
             </div>
@@ -561,6 +564,29 @@ const Terms = () => {
                       </a>
                     </div>
                   </div>
+                </div>
+
+                <div className="mt-6 pt-6 border-t border-border">
+                  <h4 className="editorial-heading text-lg mb-3">Grievance Officer</h4>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    In accordance with the Information Technology Act, 2000 and the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, ColabSphere has designated a Grievance Officer to address complaints and concerns raised by users.
+                  </p>
+                  <div className="space-y-3 text-sm">
+                    <div>
+                      <div className="text-muted-foreground">Name: <span className="text-foreground">Abhinand Meethele Valappil</span></div>
+                      <div className="text-muted-foreground">Email: <a href="mailto:abhinandmv@colabsphere.com" className="text-primary hover:underline">abhinandmv@colabsphere.com</a></div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Name: <span className="text-foreground">Garv Randhar</span></div>
+                      <div className="text-muted-foreground">Email: <a href="mailto:garvr@colabsphere.com" className="text-primary hover:underline">garvr@colabsphere.com</a></div>
+                    </div>
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed mt-4">
+                    <strong className="text-foreground">Response Time:</strong> We will acknowledge your grievance within 24 hours and resolve it within 15 days of receipt.
+                  </p>
+                  <p className="text-muted-foreground leading-relaxed mt-2">
+                    If you are unsatisfied with the resolution, you may escalate your complaint to the relevant authorities under applicable Indian law.
+                  </p>
                 </div>
               </div>
             </div>

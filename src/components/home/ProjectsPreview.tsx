@@ -45,10 +45,10 @@ const ProjectsPreview = () => {
   const { ref, isVisible } = useScrollReveal({ threshold: 0.1 });
 
   return (
-    <section className="py-20 md:py-32 bg-background relative" ref={ref}>
+    <section className="py-12 sm:py-16 md:py-32 bg-background relative" ref={ref}>
       <div className="container">
         
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-16 gap-6">
           <div>
             <span className="meta-label mb-4 block">03 — Featured Work</span>
             <h2 className="font-display text-4xl md:text-5xl text-foreground">
@@ -65,13 +65,14 @@ const ProjectsPreview = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 border-t border-border pt-8">
           {SAMPLE_PROJECTS.map((project, idx) => (
-            <div 
+            <Link 
               key={project.id}
-              className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+              to="/projects"
+              className={`block transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
               style={{ transitionDelay: `${idx * 150}ms` }}
             >
               <ProjectCard project={project} />
-            </div>
+            </Link>
           ))}
         </div>
 

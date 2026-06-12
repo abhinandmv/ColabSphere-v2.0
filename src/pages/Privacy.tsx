@@ -9,7 +9,7 @@ const Privacy = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      <main className="flex-1 container py-16">
+      <main className="flex-1 container py-10 sm:py-16">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-12">
@@ -23,11 +23,11 @@ const Privacy = () => {
             <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                Effective: June 1, 2025
+                Effective: June 1, 2026
               </span>
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                Last updated: June 1, 2025
+                Last updated: June 13, 2026
               </span>
               <span className="flex items-center gap-1.5">
                 <MapPin className="h-4 w-4" />
@@ -60,12 +60,13 @@ const Privacy = () => {
                 <a href="#s6" className="text-muted-foreground hover:text-foreground transition-colors">06. Data Security</a>
                 <a href="#s7" className="text-muted-foreground hover:text-foreground transition-colors">07. Data Retention</a>
                 <a href="#s8" className="text-muted-foreground hover:text-foreground transition-colors">08. Your Rights & Choices</a>
-                <a href="#s9" className="text-muted-foreground hover:text-foreground transition-colors">09. GDPR (EU Users)</a>
-                <a href="#s10" className="text-muted-foreground hover:text-foreground transition-colors">10. CCPA (California)</a>
-                <a href="#s11" className="text-muted-foreground hover:text-foreground transition-colors">11. Children's Privacy</a>
-                <a href="#s12" className="text-muted-foreground hover:text-foreground transition-colors">12. Cookies & Local Storage</a>
-                <a href="#s13" className="text-muted-foreground hover:text-foreground transition-colors">13. Changes to This Policy</a>
-                <a href="#s14" className="text-muted-foreground hover:text-foreground transition-colors">14. Contact & Data Requests</a>
+                <a href="#s9" className="text-muted-foreground hover:text-foreground transition-colors">09. DPDP Act (India)</a>
+                <a href="#s10" className="text-muted-foreground hover:text-foreground transition-colors">10. GDPR (EU Users)</a>
+                <a href="#s11" className="text-muted-foreground hover:text-foreground transition-colors">11. CCPA (California)</a>
+                <a href="#s12" className="text-muted-foreground hover:text-foreground transition-colors">12. Children's Privacy</a>
+                <a href="#s13" className="text-muted-foreground hover:text-foreground transition-colors">13. Cookies & Local Storage</a>
+                <a href="#s14" className="text-muted-foreground hover:text-foreground transition-colors">14. Changes to This Policy</a>
+                <a href="#s15" className="text-muted-foreground hover:text-foreground transition-colors">15. Contact, Data Requests &amp; Grievance Officer</a>
               </div>
             </div>
           </div>
@@ -381,7 +382,7 @@ const Privacy = () => {
                       <h4 className="editorial-heading text-xl">MongoDB Atlas</h4>
                       <p className="text-xs text-muted-foreground">Database (all platform data)</p>
                       <p className="text-xs text-muted-foreground">
-                        US data centers. Note: Free tier data is not encrypted at rest.
+                        Database only — US data centers. Note: Free tier data is not encrypted at rest. (Application services run separately on Google Cloud Mumbai.)
                       </p>
                       <div className="flex gap-2 flex-wrap">
                         <span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20 text-xs">SOC 2</span>
@@ -394,30 +395,21 @@ const Privacy = () => {
                     </div>
                   </div>
 
-                  {/* Vercel */}
+                  {/* Google Cloud Platform */}
                   <div className="panel bg-muted/30">
                     <div className="p-6 pt-4 space-y-2">
-                      <h4 className="editorial-heading text-xl">Vercel</h4>
-                      <p className="text-xs text-muted-foreground">Frontend hosting & CDN</p>
+                      <h4 className="editorial-heading text-xl">Google Cloud Platform</h4>
+                      <p className="text-xs text-muted-foreground">Frontend, Backend API & WebSocket hosting (Mumbai region - asia-south1)</p>
                       <p className="text-xs text-muted-foreground">
-                        Hosts static frontend files. No personal data shared.
+                        Application services run on Google Cloud in India (Mumbai). Subject to Google's Cloud Data Processing Addendum and privacy policies.
                       </p>
-                      <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-block">
-                        Privacy Policy ↗
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* Railway/Render */}
-                  <div className="panel bg-muted/30">
-                    <div className="p-6 pt-4 space-y-2">
-                      <h4 className="editorial-heading text-xl">Railway / Render</h4>
-                      <p className="text-xs text-muted-foreground">Backend API & WebSocket hosting</p>
-                      <p className="text-xs text-muted-foreground">
-                        Runs our backend code. No personal data stored by host.
-                      </p>
-                      <a href="https://railway.app/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-block">
-                        Railway Privacy ↗
+                      <div className="flex gap-2 flex-wrap">
+                        <span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20 text-xs">ISO 27001</span>
+                        <span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20 text-xs">SOC 2 Type II</span>
+                        <span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20 text-xs">GDPR</span>
+                      </div>
+                      <a href="https://cloud.google.com/terms" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-block">
+                        Google Cloud Privacy & Terms ↗
                       </a>
                     </div>
                   </div>
@@ -657,10 +649,36 @@ const Privacy = () => {
             </div>
           </section>
 
-          {/* Section 9: GDPR */}
+          {/* Section 9: DPDP Act */}
           <section id="s9" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
               <span className="meta-label bg-foreground/5 px-2 py-1">09</span>
+              <h2 className="editorial-heading text-3xl">DPDP Act — Rights of Indian Users</h2>
+            </div>
+            <div className="panel">
+              <div className="p-6 space-y-4">
+                <p className="text-muted-foreground leading-relaxed">
+                  If you are located in India, the Digital Personal Data Protection Act, 2023 applies to your data. You have the right to:
+                </p>
+                <ul className="list-disc list-inside space-y-2 text-muted-foreground ml-4">
+                  <li><strong className="text-foreground">Access information about your personal data being processed</strong></li>
+                  <li><strong className="text-foreground">Correct inaccurate or incomplete personal data</strong></li>
+                  <li><strong className="text-foreground">Erase your personal data (right to be forgotten)</strong></li>
+                  <li><strong className="text-foreground">Nominate another person to exercise rights on your behalf in case of death or incapacity</strong></li>
+                  <li><strong className="text-foreground">Raise a grievance with our Grievance Officer (see Section 15)</strong></li>
+                  <li><strong className="text-foreground">Lodge a complaint with the Data Protection Board of India if your grievance is unresolved</strong></li>
+                </ul>
+                <p className="text-muted-foreground leading-relaxed">
+                  To exercise these rights, contact: <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 10: GDPR */}
+          <section id="s10" className="mb-12 scroll-mt-20">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="meta-label bg-foreground/5 px-2 py-1">10</span>
               <h2 className="editorial-heading text-3xl">GDPR — Rights of EU/EEA Users</h2>
             </div>
             <div className="panel">
@@ -678,7 +696,7 @@ const Privacy = () => {
                   Our legal bases for processing your personal data are: <strong className="text-foreground">contract performance</strong> (providing the service), <strong className="text-foreground">legitimate interests</strong> (platform security, XP system), and <strong className="text-foreground">legal obligation</strong> (compliance with applicable law). We do not process special category data.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  Data processed is stored on MongoDB Atlas servers in the <strong className="text-foreground">United States</strong>. International transfers are protected by appropriate safeguards including MongoDB's Standard Contractual Clauses (SCCs).
+                  Application services and compute run on Google Cloud Platform in the <strong className="text-foreground">Mumbai, India</strong> region (asia-south1). Database data is stored on MongoDB Atlas servers in the <strong className="text-foreground">United States</strong>. Google Cloud processes data in accordance with its Cloud Data Processing Addendum. International transfers are protected by appropriate safeguards including MongoDB's Standard Contractual Clauses (SCCs).
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
                   You have the right to lodge a complaint with your local supervisory authority (e.g., your national Data Protection Authority) if you believe your rights have been violated. We encourage you to contact us first at{" "}
@@ -688,10 +706,10 @@ const Privacy = () => {
             </div>
           </section>
 
-          {/* Section 10: CCPA */}
-          <section id="s10" className="mb-12 scroll-mt-20">
+          {/* Section 11: CCPA */}
+          <section id="s11" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
-              <span className="meta-label bg-foreground/5 px-2 py-1">10</span>
+              <span className="meta-label bg-foreground/5 px-2 py-1">11</span>
               <h2 className="editorial-heading text-3xl">CCPA — Rights of California Residents</h2>
             </div>
             <div className="panel">
@@ -717,32 +735,29 @@ const Privacy = () => {
             </div>
           </section>
 
-          {/* Section 11: Children's Privacy */}
-          <section id="s11" className="mb-12 scroll-mt-20">
+          {/* Section 12: Children's Privacy */}
+          <section id="s12" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
-              <span className="meta-label bg-foreground/5 px-2 py-1">11</span>
+              <span className="meta-label bg-foreground/5 px-2 py-1">12</span>
               <h2 className="editorial-heading text-3xl">Children's Privacy</h2>
             </div>
             <div className="panel">
               <div className="p-6 space-y-4">
                 <p className="text-muted-foreground leading-relaxed">
-                  ColabSphere is not directed at children under the age of 13. We do not knowingly collect personal information from users under 13. If you are under 13, please do not use our Platform.
+                  ColabSphere is intended solely for users aged <strong className="text-foreground">18 and above</strong>. We do not knowingly collect data from anyone under 18. If you are under 18, please do not use our Platform.
                 </p>
                 <p className="text-muted-foreground leading-relaxed">
-                  If we learn that we have inadvertently collected personal information from a child under 13, we will promptly delete that information and terminate the associated account. If you are a parent or guardian and believe we have collected information from your child, please contact us immediately at{" "}
+                  If we learn that we have inadvertently collected personal information from anyone under 18, we will promptly delete that information and terminate the associated account. If you are a parent or guardian and believe we have collected information from your child, please contact us immediately at{" "}
                   <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a>.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  Users aged 13–17 may use ColabSphere subject to parental or guardian consent as required by their applicable jurisdiction.
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Section 12: Cookies */}
-          <section id="s12" className="mb-12 scroll-mt-20">
+          {/* Section 13: Cookies */}
+          <section id="s13" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
-              <span className="meta-label bg-foreground/5 px-2 py-1">12</span>
+              <span className="meta-label bg-foreground/5 px-2 py-1">13</span>
               <h2 className="editorial-heading text-3xl">Cookies & Local Storage</h2>
             </div>
             <div className="panel">
@@ -761,10 +776,10 @@ const Privacy = () => {
             </div>
           </section>
 
-          {/* Section 13: Changes */}
-          <section id="s13" className="mb-12 scroll-mt-20">
+          {/* Section 14: Changes */}
+          <section id="s14" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
-              <span className="meta-label bg-foreground/5 px-2 py-1">13</span>
+              <span className="meta-label bg-foreground/5 px-2 py-1">14</span>
               <h2 className="editorial-heading text-3xl">Changes to This Policy</h2>
             </div>
             <div className="panel">
@@ -783,26 +798,36 @@ const Privacy = () => {
             </div>
           </section>
 
-          {/* Section 14: Contact */}
-          <section id="s14" className="mb-12 scroll-mt-20">
+          {/* Section 15: Contact */}
+          <section id="s15" className="mb-12 scroll-mt-20">
             <div className="flex items-center gap-3 mb-4">
-              <span className="meta-label bg-foreground/5 px-2 py-1">14</span>
-              <h2 className="editorial-heading text-3xl">Contact & Data Requests</h2>
+              <span className="meta-label bg-foreground/5 px-2 py-1">15</span>
+              <h2 className="editorial-heading text-3xl">Contact, Data Requests &amp; Grievance Officer</h2>
             </div>
             <div className="panel">
               <div className="p-6 space-y-4">
                 <p className="text-muted-foreground leading-relaxed">
-                  For any privacy-related inquiries, data access or deletion requests, or concerns, please contact us. We commit to responding within <strong className="text-foreground">30 days</strong>.
+                  For any privacy-related inquiries, data access or deletion requests, contact us at <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a>. We commit to responding within <strong className="text-foreground">30 days</strong>.
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                  <div className="panel bg-muted/30">
-                    <div className="p-6 pt-4">
-                      <div className="text-xs uppercase tracking-wide text-muted-foreground mb-2">General & Support</div>
-                      <a href="mailto:info@colabsphere.com" className="text-sm text-primary hover:underline">
-                        info@colabsphere.com
-                      </a>
+
+                <div className="mt-6 pt-6 border-t border-border">
+                  <h4 className="editorial-heading text-lg mb-3">Grievance Officer (IT Rules 2021)</h4>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    In compliance with Indian IT Rules 2021, our designated Grievance Officer is:
+                  </p>
+                  <div className="space-y-3 text-sm">
+                    <div>
+                      <div className="text-muted-foreground">Name: <span className="text-foreground">Abhinand Meethele Valappil</span></div>
+                      <div className="text-muted-foreground">Email: <a href="mailto:abhinandmv@colabsphere.com" className="text-primary hover:underline">abhinandmv@colabsphere.com</a></div>
+                    </div>
+                    <div>
+                      <div className="text-muted-foreground">Name: <span className="text-foreground">Garv Randhar</span></div>
+                      <div className="text-muted-foreground">Email: <a href="mailto:garvr@colabsphere.com" className="text-primary hover:underline">garvr@colabsphere.com</a></div>
                     </div>
                   </div>
+                  <p className="text-muted-foreground leading-relaxed mt-4">
+                    <strong className="text-foreground">Response Time:</strong> Acknowledgement within 24 hours, resolution within 15 days.
+                  </p>
                 </div>
               </div>
             </div>

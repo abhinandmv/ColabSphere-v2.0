@@ -140,10 +140,10 @@ const Dashboard = () => {
         />
       )}
 
-      <main className="flex-1 container py-12 md:py-16 relative">
+      <main className="flex-1 container py-8 sm:py-12 md:py-16 relative">
         <div
           ref={headerReveal.ref}
-          className={`mb-12 relative reveal ${headerReveal.isVisible ? 'visible' : ''}`}
+          className={`mb-8 sm:mb-12 relative reveal ${headerReveal.isVisible ? 'visible' : ''}`}
         >
           <h1 className="mb-4">
             Welcome back, {user?.name?.split(" ")[0] ?? "there"}
@@ -158,7 +158,7 @@ const Dashboard = () => {
         {/* Recent Activity */}
         <div
           ref={activityReveal.ref}
-          className={`mb-16 reveal ${activityReveal.isVisible ? 'visible' : ''}`}
+          className={`mb-10 sm:mb-16 reveal ${activityReveal.isVisible ? 'visible' : ''}`}
         >
           <h2 className="mb-6">Recent Activity</h2>
           <hr className="divider-rule mb-6" />
@@ -180,11 +180,11 @@ const Dashboard = () => {
           <hr className="divider-rule mb-8" />
 
           {loading ? (
-            <div className="panel p-10 flex justify-center items-center animate-fade-in">
+            <div className="panel p-6 sm:p-10 flex justify-center items-center animate-fade-in">
               <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
             </div>
           ) : recentProjects.length === 0 ? (
-            <div className="panel p-10 text-center animate-fade-in">
+            <div className="panel p-6 sm:p-10 text-center animate-fade-in">
               <p className="text-muted-foreground font-serif text-lg">
                 You're not part of any projects yet.
               </p>
@@ -195,30 +195,32 @@ const Dashboard = () => {
               className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
               {recentProjects.map((project, index) => (
-                <div
+                <Link
                   key={project.id}
-                  className={`panel p-6 group reveal ${projectsReveal.isVisible ? 'visible' : ''}`}
-                  style={projectsReveal.getDelay(index)}
+                  to={`/projects/${project.id}`}
+                  className="block"
                 >
-                  <div className="flex items-start justify-between mb-4 gap-4">
-                    <h3 className="font-medium line-clamp-1">
-                      {project.title}
-                    </h3>
-                    <span className="meta-label whitespace-nowrap">
-                      {project.status}
+                  <div
+                    className={`panel p-4 sm:p-6 group reveal ${projectsReveal.isVisible ? 'visible' : ''}`}
+                    style={projectsReveal.getDelay(index)}
+                  >
+                    <div className="flex items-start justify-between mb-4 gap-4">
+                      <h3 className="font-medium line-clamp-1">
+                        {project.title}
+                      </h3>
+                      <span className="meta-label whitespace-nowrap">
+                        {project.status}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground line-clamp-2 mb-6">
+                      {project.description}
+                    </p>
+                    <span className="text-sm font-semibold hover-underline group-hover:text-terracotta inline-flex items-center gap-1 uppercase tracking-widest">
+                      Open Project
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
-                  <p className="text-muted-foreground line-clamp-2 mb-6">
-                    {project.description}
-                  </p>
-                  <Link
-                    to={`/projects/${project.id}`}
-                    className="text-sm font-semibold hover-underline group-hover:text-terracotta inline-flex items-center gap-1 uppercase tracking-widest"
-                  >
-                    Open Project
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </div>
+                </Link>
               ))}
             </div>
           )}

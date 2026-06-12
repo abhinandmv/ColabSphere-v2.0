@@ -11,7 +11,7 @@ class Settings(BaseSettings):
 
     # App
     PROJECT_NAME: str = "ColabSphere API"
-    API_V1_STR: str = "/api/v1"
+    API_V1_STR: str = "/api"
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
 
@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     CLERK_AUDIENCE: str = ""
 
     # CORS
-    CORS_ORIGINS: List[str] = ["http://localhost:5173"]
+    CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://localhost:8080", "http://127.0.0.1:5173", "http://127.0.0.1:8080"]
     CORS_ORIGIN_REGEX: str = ""
 
     # Redis

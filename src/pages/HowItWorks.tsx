@@ -30,10 +30,10 @@ const HowItWorks = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
 
-      <main className="flex-1 container py-16">
+      <main className="flex-1 container py-10 sm:py-16">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <h1 className="editorial-heading text-5xl mb-4">How It Works</h1>
+            <h1 className="editorial-heading text-4xl sm:text-5xl mb-4">How It Works</h1>
             <p className="text-xl text-muted-foreground">
               Join ColabSphere and start building amazing projects with talented developers worldwide
             </p>

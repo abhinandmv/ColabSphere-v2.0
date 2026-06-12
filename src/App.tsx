@@ -8,6 +8,7 @@ import { ClerkProvider, useAuth as useClerkAuth } from "@clerk/react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { setTokenGetter } from "@/lib/api";
 import { ThemeProvider } from "next-themes";
+import CookieConsent from "@/components/layout/CookieConsent";
 
 // Lazy-loaded pages
 const Index         = React.lazy(() => import("./pages/Index"));
@@ -160,7 +161,8 @@ const App = () => {
       <TokenBridge />
       <ThemeProvider
         attribute="class"
-        defaultTheme="light"
+        defaultTheme="dark"
+        enableSystem
         storageKey="colabsphere-theme"
         disableTransitionOnChange
       >
@@ -201,6 +203,9 @@ const App = () => {
                     <Route path="*"                  element={<NotFound />} />
                   </Routes>
                 </Suspense>
+
+                {/* Minimal cookie consent banner — Accept or Reject. Stored in localStorage. */}
+                <CookieConsent />
               </BrowserRouter>
             </TooltipProvider>
           </AuthProvider>

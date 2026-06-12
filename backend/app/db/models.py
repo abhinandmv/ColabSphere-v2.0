@@ -32,6 +32,7 @@ class User(Document):
     xp_points: int = 0
     level: str = "Rookie"
     created_at: datetime = Field(default_factory=datetime.utcnow)
+    deletion_requested_at: Optional[datetime] = None
 
     class Settings:
         name = "users"

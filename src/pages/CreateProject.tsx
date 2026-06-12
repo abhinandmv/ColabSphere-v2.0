@@ -271,7 +271,7 @@ const CreateProject = () => {
               </div>
 
               {/* Difficulty & Duration */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label className="meta-label mb-2 block">Difficulty Level</label>
                   <Select
@@ -303,7 +303,7 @@ const CreateProject = () => {
               </div>
 
               {/* Team Size & Beginner Friendly */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <label htmlFor="maxTeamSize" className="meta-label mb-2 block">Max Team Size</label>
                   <Select
@@ -382,7 +382,7 @@ const CreateProject = () => {
                     </button>
                   </div>
                 ))}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <Input
                     placeholder="Link name (e.g. Staging Server)"
                     value={newLinkName}
@@ -397,7 +397,7 @@ const CreateProject = () => {
                   />
                   <button
                     type="button"
-                    className="btn-outline-editorial px-3 py-2"
+                    className="btn-outline-editorial px-3 py-2 sm:self-end"
                     onClick={() => {
                       if (newLinkName.trim() && newLinkUrl.trim()) {
                         setFormData({ ...formData, customLinks: [...formData.customLinks, { name: newLinkName.trim(), url: newLinkUrl.trim() }] });

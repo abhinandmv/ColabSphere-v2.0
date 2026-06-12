@@ -3,9 +3,9 @@ import Logo from "@/components/ui/Logo";
 
 const Footer = () => {
   return (
-    <footer className="border-t-[2px] border-foreground bg-background pt-16 pb-8">
+    <footer className="border-t-[2px] border-foreground bg-background pt-10 sm:pt-16 pb-6 sm:pb-8">
       <div className="container">
-        <div className="flex flex-col lg:flex-row justify-between gap-16 lg:gap-8 mb-16">
+        <div className="flex flex-col lg:flex-row justify-between gap-10 sm:gap-16 lg:gap-8 mb-10 sm:mb-16">
           
           {/* Brand Column */}
           <div className="lg:w-1/3">

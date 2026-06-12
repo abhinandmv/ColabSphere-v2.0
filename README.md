@@ -18,7 +18,7 @@ ColabSphere connects developers worldwide to collaborate on projects, build port
 
 ### Backend & Services
 - **Primary API:** FastAPI (Python 3.13)
-- **Real-Time Layer:** Node.js/Express + WebSockets
+- **Real-time:** FastAPI WebSockets + Redis pub/sub
 - **Database:** MongoDB Atlas (Motor + Beanie ODM)
 - **Auth Verification:** Clerk JWT via PyJWT + JWKS
 - **Rate Limiting:** SlowAPI + Redis
@@ -37,7 +37,6 @@ ColabSphere connects developers worldwide to collaborate on projects, build port
 ## Environment Setup
 
 ### 1. Prerequisites
-- Node.js v18+
 - Python 3.11+
 - Redis (running locally or via Docker)
 - MongoDB Atlas cluster
@@ -58,35 +57,47 @@ cp .env.example .env
 MONGODB_URL="mongodb+srv://..."
 CLERK_PUBLISHABLE_KEY="pk_..."
 CLERK_JWKS_URL="https://.../.well-known/jwks.json"
-CORS_ORIGINS="http://localhost:5173"
+CORS_ORIGINS="http://localhost:5173,http://localhost:8080"
 REDIS_URL="redis://localhost:6379/0"
 ENVIRONMENT="development"
 ```
 
 ```bash
-# Initialize API
+# 1. Start the Python FastAPI backend (primary)
+cd backend
+# Activate venv if needed: source .venv/bin/activate  (or python -m venv .venv)
+pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8001
-```
-*API Reference available at `http://localhost:8001/docs`*
 
-### 3. Real-Time Layer (Node.js)
+# API docs: http://localhost:8001/docs
+# Routes live under /api (e.g. /api/projects, /api/notifications)
+```
+
+### 3. (Optional) Real-time / Legacy Node layer
+Some WebSocket features may still reference the Node backend:
 
 ```bash
 cd backend
 npm install
-npm start
+npm run dev   # runs on port 8000 by default
 ```
 
-### 4. Frontend Client
+### 4. Frontend
 
 ```bash
 # From repository root
-cp .env.example .env.local
+npm install
+npm run dev
+# Runs on http://localhost:8080 (Vite proxies /api to backend:8001)
 ```
+
+**Important:** Make sure MongoDB and Redis are running locally before starting the backend. Copy and fill `backend/.env` (see `.env.example` guidance in root).
 
 **Required `.env.local` Variables:**
 ```ini
-VITE_API_URL="http://localhost:8001/api"
+# For local dev (with built-in Vite proxy): often no need to set VITE_API_URL
+# or set VITE_API_URL="/api"
+VITE_API_URL="/api"
 VITE_CLERK_PUBLISHABLE_KEY="pk_..."
 ```
 
@@ -94,7 +105,9 @@ VITE_CLERK_PUBLISHABLE_KEY="pk_..."
 npm install
 npm run dev
 ```
-*Client available at `http://localhost:5173`*
+*Client available at `http://localhost:8080` (Vite). The proxy in `vite.config.ts` forwards `/api` calls to the backend on 8001.*
+
+> **Security note:** Only `VITE_*` vars are safe for the frontend. Never store `CLERK_SECRET_KEY`, database URLs, or any secrets in `.env.local` or anywhere in the frontend. See `.env.example` for details. All secrets live in `backend/.env` and are used only server-side via JWKS verification (no secret keys are required on the backend either).
 
 ---
 
@@ -102,13 +115,16 @@ npm run dev
 
 ColabSphere is optimized for distributed PaaS environments.
 
-**Recommended Topology:**
-- **Frontend:** Vercel (zero-config Vite deployment)
-- **Primary API + WebSockets:** Railway or Render
-- **Database:** MongoDB Atlas
-- **Cache:** Upstash Redis or Railway Redis Plugin
+**Recommended Topology (current):**
+- **Frontend + Backend:** Google Cloud Platform (asia-south1 / Mumbai region for compute)
+- **Database:** MongoDB Atlas (US data centers)
+- **Cache:** Redis (managed, e.g. on Google Cloud Memorystore or Upstash)
+- **Auth:** Clerk
+- **File storage:** Local `uploads/` in dev; recommend Google Cloud Storage in production
 
-For detailed production configurations, reference the `railway.toml` and `nixpacks.toml` deployment specifications in the repository root.
+See `backend/app/main.py` and `vite.config.ts` for local dev setup (Python FastAPI on 8001, Vite proxy).
+
+For production on Google Cloud, use Cloud Run / Compute Engine for the FastAPI app + appropriate static hosting / Cloud CDN for frontend. Update `uploads/` handling to use Google Cloud Storage buckets for scalable file storage.
 
 ---
 
