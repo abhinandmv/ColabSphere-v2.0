@@ -101,9 +101,9 @@ steps:
     args:
       - 'build'
       - '-t'
-      - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
       - '-t'
-      - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:latest'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:latest'
       - './backend'
 
   # Step 2: Push the image to Artifact Registry
@@ -111,7 +111,7 @@ steps:
     args:
       - 'push'
       - '--all-tags'
-      - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend'
 
   # Step 3: Deploy the new image to Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -121,16 +121,16 @@ steps:
       - 'deploy'
       - 'colabsphere-backend'
       - '--image'
-      - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
+      - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
       - '--region'
-      - 'us-central1'
+      - 'asia-south1'
       - '--platform'
       - 'managed'
       - '--quiet'
 
 images:
-  - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
-  - 'us-central1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:latest'
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:$COMMIT_SHA'
+  - 'asia-south1-docker.pkg.dev/$PROJECT_ID/colabsphere-repo/backend:latest'
 
 options:
   logging: CLOUD_LOGGING_ONLY
@@ -258,9 +258,8 @@ gcloud artifacts repositories create colabsphere-repo \
 
 You should see: `Created repository [colabsphere-repo]`
 
-> **Why `us-central1`?** It's the most commonly used GCP region with the broadest
-> service availability and reasonable global latency. You can pick a region closer
-> to your users if you prefer (e.g. `europe-west1` for Europe).
+> **Why `asia-south1`?** Closest GCP region for India/South Asia — best latency
+> for your users.
 
 ---
 
@@ -273,35 +272,36 @@ First, make sure Docker Desktop is running on your Mac. Then:
 
 ```bash
 # Authenticate Docker to use GCP's registry
-gcloud auth configure-docker us-central1-docker.pkg.dev
+gcloud auth configure-docker asia-south1-docker.pkg.dev
 
-# Build the backend image locally
-# (run this from the ColabSphere project root, not from inside backend/)
-docker build \
-  -t us-central1-docker.pkg.dev/YOUR_PROJECT_ID/colabsphere-repo/backend:latest \
+# Build the backend image locally (must be amd64 for Cloud Run)
+# Run from the ColabSphere project root, not from inside backend/
+docker build --platform linux/amd64 \
+  -t asia-south1-docker.pkg.dev/colabsphere-498817/colabsphere-repo/backend:latest \
   ./backend
 
 # Push the image to Artifact Registry
-docker push us-central1-docker.pkg.dev/YOUR_PROJECT_ID/colabsphere-repo/backend:latest
+docker push asia-south1-docker.pkg.dev/colabsphere-498817/colabsphere-repo/backend:latest
 
 # Deploy to Cloud Run for the first time
 gcloud run deploy colabsphere-backend \
-  --image us-central1-docker.pkg.dev/YOUR_PROJECT_ID/colabsphere-repo/backend:latest \
+  --image asia-south1-docker.pkg.dev/colabsphere-498817/colabsphere-repo/backend:latest \
   --platform managed \
-  --region us-central1 \
+  --region asia-south1 \
   --allow-unauthenticated \
   --port 8080 \
   --min-instances 0 \
   --max-instances 10 \
-  --memory 512Mi
+  --memory 512Mi \
+  --set-env-vars "MONGODB_URL=your_mongodb_atlas_url,CLERK_JWKS_URL=your_clerk_jwks_url,ENVIRONMENT=production"
 ```
 
 When it finishes, you'll see a line like:
 ```
-Service URL: https://colabsphere-backend-xxxxxxxxxx-uc.a.run.app
+Service URL: https://colabsphere-backend-4ku2htrreq-el.a.run.app
 ```
 
-**Save this URL** — you'll need it when setting up the frontend.
+**ColabSphere Cloud Run URL:** `https://colabsphere-backend-4ku2htrreq-el.a.run.app`
 
 ---
 
@@ -460,7 +460,7 @@ Answer each prompt **exactly** as shown:
   Use an existing project          ← select this
 
 ? Select a default Firebase project for this directory:
-  colabsphere-483920 (colabsphere)  ← select your project
+  colabsphere-498817 (ColabSphere)  ← select your project
 
 ? What do you want to use as your public directory?
   dist                              ← type "dist" and press Enter
@@ -469,86 +469,41 @@ Answer each prompt **exactly** as shown:
   Yes                               ← type "y" and press Enter
 
 ? Set up automatic builds and deploys with GitHub?
-  Yes                               ← type "y" and press Enter
-```
-
-At this point, a browser window opens to authorize Firebase to access your GitHub.
-Click **"Authorize firebase"** and log in to GitHub if prompted.
-
-```
-? For which GitHub repository would you like to set up a GitHub workflow?
-  YourGitHubUsername/ColabSphere    ← type your GitHub username/reponame
-
-? Set up the workflow to run a build script before every deploy?
-  Yes                               ← type "y"
-
-? What script should be run before every deploy?
-  npm ci && npm run build           ← press Enter to accept this default
-
-? Set up automatic deployment to your site's live channel when a PR is merged?
-  Yes                               ← type "y"
-
-? What is the name of the GitHub branch associated with your site's live channel?
-  main                              ← press Enter to accept this default
+  No                                ← type "n" (we set this up manually — see Step 2.4)
 
 ? Would you like to overwrite dist/index.html?
   No                                ← type "n"
 ```
 
-Firebase will now:
-- Create `firebase.json` and `.firebaserc` in your project root
-- Create `.github/workflows/firebase-hosting-merge.yml` in your repo
-- Store a deploy secret in your GitHub repo's settings automatically
+Firebase will create `firebase.json` and `.firebaserc` in your project root.
+
+> **Why No to GitHub?** GCP org policy blocks service account key creation which
+> Firebase's GitHub integration requires. We use a CI token instead (Step 2.4).
 
 ---
 
-### Step 2.4 — Add the Backend URL to the Workflow File
+### Step 2.4 — Set Up GitHub Actions Manually (CI Token Approach)
 
-The GitHub Actions workflow needs to know your backend URL to set `VITE_API_URL`
-during the build. Open `.github/workflows/firebase-hosting-merge.yml` — it was
-just created by Firebase. Find the build step and add the env vars:
+Since GCP org policy blocks service account key creation, we use a Firebase CI token instead.
 
-The file will look something like this by default:
-
-```yaml
-- name: Build
-  run: npm ci && npm run build
+**Get a Firebase CI token:**
+```bash
+firebase login:ci
 ```
+Copy the token that's printed.
 
-Update that step to include the environment variables:
+**Add GitHub secrets** — go to your GitHub repo → **Settings → Secrets and variables → Actions** → **New repository secret** and add:
 
-```yaml
-- name: Build
-  run: npm ci && npm run build
-  env:
-    VITE_API_URL: https://colabsphere-backend-xxxxxxxxxx-uc.a.run.app/api
-    VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}
-```
+| Name | Value |
+|---|---|
+| `FIREBASE_TOKEN` | the token from `firebase login:ci` |
+| `VITE_CLERK_PUBLISHABLE_KEY` | your Clerk publishable key (`pk_live_...`) |
 
-Replace `https://colabsphere-backend-xxxxxxxxxx-uc.a.run.app` with the actual
-Cloud Run URL you saved in Step 1.6.
-
-> **Why use a secret for the Clerk key?**
-> Even though Clerk's publishable key (`pk_live_...`) is technically safe to expose
-> (it's designed to be public), it's good practice to keep it out of your code.
+**The workflow file** `.github/workflows/firebase-hosting-merge.yml` is already created in the repo with the correct Cloud Run URL (`https://colabsphere-backend-4ku2htrreq-el.a.run.app/api`) and secrets wired up.
 
 ---
 
-### Step 2.5 — Add the Clerk Key as a GitHub Secret
-
-1. Go to your GitHub repo → **Settings** tab (top navigation of the repo page)
-2. In the left sidebar click **Secrets and variables** → **Actions**
-3. Click **"New repository secret"**
-4. Fill in:
-   - **Name:** `VITE_CLERK_PUBLISHABLE_KEY`
-   - **Secret:** your Clerk publishable key (starts with `pk_live_...`)
-5. Click **"Add secret"**
-
----
-
-### Step 2.6 — Commit and Push the Firebase Files
-
-Firebase created new files in your repo. Push them to GitHub:
+### Step 2.5 — Commit and Push the Firebase Files
 
 ```bash
 git add firebase.json .firebaserc .github/workflows/
@@ -654,7 +609,7 @@ Repeat the process for `www.colabsphere.com`.
 gcloud beta run domain-mappings create \
   --service colabsphere-backend \
   --domain api.colabsphere.com \
-  --region us-central1
+  --region asia-south1
 ```
 
 The command outputs a CNAME record. Add it at your DNS provider:
@@ -792,7 +747,7 @@ For a new project with low traffic, you will realistically pay $0.
 **WebSocket disconnects or doesn't connect**
 - Cloud Run supports WebSockets natively
 - If you scale to multiple instances, run:
-  `gcloud run services update colabsphere-backend --session-affinity --region us-central1`
+  `gcloud run services update colabsphere-backend --session-affinity --region asia-south1`
   This ensures a user always hits the same instance (required for WebSocket state)
 
 **Firebase says "dist directory does not exist"**
