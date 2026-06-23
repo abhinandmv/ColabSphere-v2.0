@@ -33,7 +33,7 @@ logger = get_logger(__name__)
 async def lifespan(app: FastAPI):
     await init_db(settings.MONGODB_URL)
     await chat.manager.startup()
-    logger.info("Connected to MongoDB | CORS origins: %s", settings.CORS_ORIGINS)
+    logger.info("Connected to MongoDB | CORS origins: %s", settings.cors_origins_list)
     yield
     await chat.manager.shutdown()
     await close_db()
@@ -55,7 +55,7 @@ if not is_test_env:
 # CORS must be inner so SecurityHeadersMiddleware wraps ALL responses (including preflight)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=settings.cors_origins_list,
     allow_origin_regex=settings.CORS_ORIGIN_REGEX,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
