@@ -328,7 +328,7 @@ async def request_account_deletion(
 
 @router.get("/me/export")
 @limiter.limit("5/hour")
-async def export_my_data(current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
+async def export_my_data(request: Request, current_user: User = Depends(get_current_user)) -> Dict[str, Any]:
     """Export all personal data for the user as JSON (metadata + records)."""
     # Profile
     profile = {
