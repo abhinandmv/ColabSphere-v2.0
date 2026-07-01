@@ -18,7 +18,7 @@ const Logo = ({ size = "md", showTagline = false, className = "", linkTo = "/" }
   const content = (
     <div className={`flex items-center gap-4 ${className}`}>
       <img 
-        src="/logo.png" 
+        src="/logo.png?v=2"
         alt="ColabSphere Logo" 
         className={`${sizeClasses[size]} w-auto`}
       />
