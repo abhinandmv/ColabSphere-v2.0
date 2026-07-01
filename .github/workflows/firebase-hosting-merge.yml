@@ -24,8 +24,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_API_URL: https://colabsphere-backend-4ku2htrreq-el.a.run.app
+          VITE_API_URL: https://colabsphere-backend-4ku2htrreq-el.a.run.app/api
           VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.VITE_CLERK_PUBLISHABLE_KEY }}
+          VITE_GA_MEASUREMENT_ID: ${{ secrets.VITE_GA_MEASUREMENT_ID }}
 
       - name: Deploy to Firebase Hosting
         run: npx firebase-tools deploy --only hosting --token "$FIREBASE_TOKEN"
