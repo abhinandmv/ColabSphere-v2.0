@@ -9,10 +9,10 @@ interface LogoProps {
 
 const Logo = ({ size = "md", showTagline = false, className = "", linkTo = "/" }: LogoProps) => {
   const sizeClasses = {
-    sm: "h-12 md:h-16",
-    md: "h-16 md:h-24",
-    lg: "h-20 md:h-32",
-    xl: "h-24 md:h-40"
+    sm: "h-8 md:h-12",
+    md: "h-12 md:h-16",
+    lg: "h-14 md:h-20",
+    xl: "h-16 md:h-24"
   };
 
   const content = (
