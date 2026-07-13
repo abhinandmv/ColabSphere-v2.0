@@ -43,6 +43,7 @@ class ConnectionManager:
         except Exception as e:
             logger.error(f"Failed to start Redis PubSub: {e}")
             self.redis = None
+            self.pubsub = None
 
     async def shutdown(self):
         if self._listen_task:
