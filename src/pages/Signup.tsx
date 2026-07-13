@@ -200,7 +200,7 @@ const Signup = () => {
             <Logo size="xl" linkTo="/" />
           </div>
 
-          {!consentAccepted ? (
+          {!consentAccepted && !isClerkSubRoute ? (
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-display font-bold text-foreground mb-1">
