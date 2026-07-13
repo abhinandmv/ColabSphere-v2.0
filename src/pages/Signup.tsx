@@ -159,10 +159,8 @@ const ConsentSync = () => {
 
   useEffect(() => {
     if (isSignedIn) {
-      // Fire-and-forget: record consent. Errors are silently swallowed here
-      // because the user has already accepted on the client — a retry can
-      // happen via the Login consent banner for edge cases.
       api.acceptConsent(true, true).catch(() => {});
+      localStorage.removeItem("colabsphere_consent");
     }
   }, [isSignedIn]);
 
@@ -172,9 +170,16 @@ const ConsentSync = () => {
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 const Signup = () => {
-  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(
+    () => localStorage.getItem("colabsphere_consent") === "true"
+  );
   const { pathname } = useLocation();
-  const isSsoCallback = pathname.includes("sso-callback");
+  const isClerkSubRoute = pathname !== "/signup";
+
+  const handleConsentAccepted = () => {
+    localStorage.setItem("colabsphere_consent", "true");
+    setConsentAccepted(true);
+  };
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -195,7 +200,7 @@ const Signup = () => {
             <Logo size="xl" linkTo="/" />
           </div>
 
-          {!consentAccepted && !isSsoCallback ? (
+          {!consentAccepted ? (
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-display font-bold text-foreground mb-1">
@@ -205,7 +210,7 @@ const Signup = () => {
                   Review our policies to get started
                 </p>
               </div>
-              <ConsentGate onAccepted={() => setConsentAccepted(true)} />
+              <ConsentGate onAccepted={handleConsentAccepted} />
             </>
           ) : (
             <>
