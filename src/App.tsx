@@ -175,8 +175,8 @@ const App = () => {
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     <Route path="/"                  element={<Index />} />
-                    <Route path="/login"             element={<Login />} />
-                    <Route path="/signup"            element={<Signup />} />
+                    <Route path="/login/*"           element={<Login />} />
+                    <Route path="/signup/*"          element={<Signup />} />
                     <Route path="/dashboard"         element={<Dashboard />} />
                     <Route path="/profile"           element={<Profile />} />
                     <Route path="/my-projects"       element={<MyProjects />} />
