@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { ClerkProvider, useAuth as useClerkAuth } from "@clerk/react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { setTokenGetter } from "@/lib/api";
@@ -119,18 +119,17 @@ const isMissingKey =
   CLERK_KEY.includes('your_clerk') ||
   CLERK_KEY.includes('placeholder');
 
-const App = () => {
-  if (isMissingKey) {
-    return <SetupScreen />;
-  }
-
+function ClerkProviderWithRouter({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
   return (
     <ClerkProvider
       publishableKey={CLERK_KEY}
+      routerPush={(to) => navigate(to)}
+      routerReplace={(to) => navigate(to, { replace: true })}
       appearance={{
         baseTheme: undefined,
         variables: {
-          colorPrimary: '#B7552E', // terracotta
+          colorPrimary: '#B7552E',
           borderRadius: '2px',
           fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
           colorBackground: '#FAF8F5',
@@ -159,19 +158,31 @@ const App = () => {
       }}
     >
       <TokenBridge />
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="dark"
-        enableSystem
-        storageKey="colabsphere-theme"
-        disableTransitionOnChange
-      >
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <BrowserRouter>
+      {children}
+    </ClerkProvider>
+  );
+}
+
+const App = () => {
+  if (isMissingKey) {
+    return <SetupScreen />;
+  }
+
+  return (
+    <BrowserRouter>
+      <ClerkProviderWithRouter>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          storageKey="colabsphere-theme"
+          disableTransitionOnChange
+        >
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <TooltipProvider>
+                <Toaster />
+                <Sonner />
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     <Route path="/"                  element={<Index />} />
@@ -203,15 +214,13 @@ const App = () => {
                     <Route path="*"                  element={<NotFound />} />
                   </Routes>
                 </Suspense>
-
-                {/* Minimal cookie consent banner — Accept or Reject. Stored in localStorage. */}
                 <CookieConsent />
-              </BrowserRouter>
-            </TooltipProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
-    </ClerkProvider>
+              </TooltipProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </ClerkProviderWithRouter>
+    </BrowserRouter>
   );
 };
 

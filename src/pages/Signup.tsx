@@ -160,7 +160,6 @@ const ConsentSync = () => {
   useEffect(() => {
     if (isSignedIn) {
       api.acceptConsent(true, true).catch(() => {});
-      localStorage.removeItem("colabsphere_consent");
     }
   }, [isSignedIn]);
 
