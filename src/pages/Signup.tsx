@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { SignUp, useUser } from "@clerk/react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Logo from "@/components/ui/Logo";
 import { api } from "@/lib/api";
 
@@ -173,6 +173,8 @@ const ConsentSync = () => {
 
 const Signup = () => {
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const { pathname } = useLocation();
+  const isSsoCallback = pathname.includes("sso-callback");
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -193,7 +195,7 @@ const Signup = () => {
             <Logo size="xl" linkTo="/" />
           </div>
 
-          {!consentAccepted ? (
+          {!consentAccepted && !isSsoCallback ? (
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-display font-bold text-foreground mb-1">
