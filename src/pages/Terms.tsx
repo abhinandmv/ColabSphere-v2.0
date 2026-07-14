@@ -13,7 +13,7 @@ const Terms = () => {
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-12">
-            <span className="meta-label border border-border px-2 py-1 mb-4 gap-1.5">
+            <span className="meta-label inline-flex items-center gap-1.5 border border-border px-2 py-1 mb-4">
               <Scale className="h-3 w-3" />
               Legal Document
             </span>
@@ -571,15 +571,8 @@ const Terms = () => {
                   <p className="text-muted-foreground leading-relaxed mb-4">
                     In accordance with the Information Technology Act, 2000 and the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, ColabSphere has designated a Grievance Officer to address complaints and concerns raised by users.
                   </p>
-                  <div className="space-y-3 text-sm">
-                    <div>
-                      <div className="text-muted-foreground">Name: <span className="text-foreground">Abhinand Meethele Valappil</span></div>
-                      <div className="text-muted-foreground">Email: <a href="mailto:abhinandmv@colabsphere.com" className="text-primary hover:underline">abhinandmv@colabsphere.com</a></div>
-                    </div>
-                    <div>
-                      <div className="text-muted-foreground">Name: <span className="text-foreground">Garv Randhar</span></div>
-                      <div className="text-muted-foreground">Email: <a href="mailto:garvr@colabsphere.com" className="text-primary hover:underline">garvr@colabsphere.com</a></div>
-                    </div>
+                  <div className="space-y-1 text-sm">
+                    <div className="text-muted-foreground">Contact: <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a></div>
                   </div>
                   <p className="text-muted-foreground leading-relaxed mt-4">
                     <strong className="text-foreground">Response Time:</strong> We will acknowledge your grievance within 24 hours and resolve it within 15 days of receipt.

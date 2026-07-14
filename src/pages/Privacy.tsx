@@ -13,7 +13,7 @@ const Privacy = () => {
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="mb-12">
-            <span className="meta-label border border-border px-2 py-1 mb-4 gap-1.5 border-green-500/50 text-green-600 dark:text-green-500">
+            <span className="meta-label inline-flex items-center gap-1.5 border border-border px-2 py-1 mb-4 border-green-500/50 text-green-600 dark:text-green-500">
               <Shield className="h-3 w-3" />
               Privacy Document
             </span>
@@ -382,7 +382,7 @@ const Privacy = () => {
                       <h4 className="editorial-heading text-xl">MongoDB Atlas</h4>
                       <p className="text-xs text-muted-foreground">Database (all platform data)</p>
                       <p className="text-xs text-muted-foreground">
-                        Database only — US data centers. Note: Free tier data is not encrypted at rest. (Application services run separately on Google Cloud Mumbai.)
+                        Database only — US data centers. Data encrypted at disk level by GCP. (Application services run on Google Cloud Mumbai.)
                       </p>
                       <div className="flex gap-2 flex-wrap">
                         <span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20 text-xs">SOC 2</span>
@@ -493,18 +493,18 @@ const Privacy = () => {
                       </tr>
                       <tr className="hover:bg-muted/30">
                         <td className="p-3">Encryption at rest</td>
-                        <td className="p-3"><span className="meta-label border border-border px-2 py-1 border-yellow-500/50 text-yellow-600 dark:text-yellow-500">⚠ Planned</span></td>
-                        <td className="p-3">Not available on MongoDB free tier; planned for M10+</td>
+                        <td className="p-3"><span className="text-xs font-medium px-2 py-1 bg-green-500/15 text-green-600 dark:text-green-500 hover:bg-green-500/20">✓ Active</span></td>
+                        <td className="p-3">GCP disk-level encryption; MongoDB-managed key rotation planned</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                <Alert className="border-yellow-500/50 bg-yellow-500/5">
-                  <Shield className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-                  <AlertTitle className="text-yellow-600 dark:text-yellow-500">Transparency notice — Encryption at rest</AlertTitle>
+                <Alert className="border-green-500/30 bg-green-500/5">
+                  <Shield className="h-4 w-4 text-green-600 dark:text-green-500" />
+                  <AlertTitle className="text-green-600 dark:text-green-500">Encryption at rest</AlertTitle>
                   <AlertDescription className="text-muted-foreground">
-                    We are currently on MongoDB Atlas's free tier, which does not provide encryption at rest. This means data stored in the database is not encrypted on disk at the infrastructure level. All data is protected in transit by TLS. We plan to upgrade to an encrypted tier as the platform grows. We wanted to be fully transparent about this limitation.
+                    Data stored in our database is encrypted at the disk level by Google Cloud Platform using Google-managed encryption keys. All data is additionally protected in transit by TLS. MongoDB-managed key rotation is on our roadmap as the platform grows.
                   </AlertDescription>
                 </Alert>
 
@@ -813,17 +813,10 @@ const Privacy = () => {
                 <div className="mt-6 pt-6 border-t border-border">
                   <h4 className="editorial-heading text-lg mb-3">Grievance Officer (IT Rules 2021)</h4>
                   <p className="text-muted-foreground leading-relaxed mb-4">
-                    In compliance with Indian IT Rules 2021, our designated Grievance Officer is:
+                    In compliance with Indian IT Rules 2021, our designated Grievance Officer can be reached at:
                   </p>
-                  <div className="space-y-3 text-sm">
-                    <div>
-                      <div className="text-muted-foreground">Name: <span className="text-foreground">Abhinand Meethele Valappil</span></div>
-                      <div className="text-muted-foreground">Email: <a href="mailto:abhinandmv@colabsphere.com" className="text-primary hover:underline">abhinandmv@colabsphere.com</a></div>
-                    </div>
-                    <div>
-                      <div className="text-muted-foreground">Name: <span className="text-foreground">Garv Randhar</span></div>
-                      <div className="text-muted-foreground">Email: <a href="mailto:garvr@colabsphere.com" className="text-primary hover:underline">garvr@colabsphere.com</a></div>
-                    </div>
+                  <div className="space-y-1 text-sm">
+                    <div className="text-muted-foreground">Contact: <a href="mailto:info@colabsphere.com" className="text-primary hover:underline">info@colabsphere.com</a></div>
                   </div>
                   <p className="text-muted-foreground leading-relaxed mt-4">
                     <strong className="text-foreground">Response Time:</strong> Acknowledgement within 24 hours, resolution within 15 days.
