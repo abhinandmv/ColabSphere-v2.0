@@ -15,11 +15,18 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from app.core.config import settings
+from app.db.session import ensure_db
+
 logger = logging.getLogger(__name__)
 
 
 class CatchAllErrorsMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> JSONResponse:
+        # Self-heal: if the shared Mongo client was closed by anything, the next
+        # request transparently reconnects instead of 500-ing forever.
+        if settings.ENVIRONMENT != "test":
+            await ensure_db()
         try:
             return await call_next(request)
         except Exception:
