@@ -5,12 +5,14 @@ import re
 import logging
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from pymongo import ReturnDocument
 from pydantic import BaseModel, Field, HttpUrl, field_validator
 from datetime import datetime
 from app.db.models import User, Project, TeamMember, JoinRequest, Activity, Notification
 from app.api.deps import get_current_user
 from app.core.xp import award_xp
 from app.core.rate_limit import limiter
+from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -51,6 +53,9 @@ class ProjectResponse(BaseModel):
     team_size: int
     status: str
     is_beginner_friendly: bool
+    is_seed: bool = False
+    # True only while the ghost community account still owns the seed project
+    open_to_adopt: bool = False
     github_url: Optional[str]
     figma_url: Optional[str]
     docs_url: Optional[str]
@@ -155,6 +160,8 @@ async def _build_response(project: Project) -> ProjectResponse:
         team_size=project.team_size,
         status=project.status,
         is_beginner_friendly=project.is_beginner_friendly,
+        is_seed=project.is_seed,
+        open_to_adopt=project.is_seed and project.owner_id == settings.GHOST_COMMUNITY_ID,
         github_url=project.github_url,
         figma_url=project.figma_url,
         docs_url=project.docs_url,
@@ -180,12 +187,15 @@ async def list_projects(
     status: Optional[str] = Query(None, pattern="^(open|closed)$"),
     search: Optional[str] = Query(None, max_length=200),
     tech_stack: Optional[List[str]] = Query(None),
+    is_seed: Optional[bool] = Query(None),
 ):
     query_filter: dict = {}
     if difficulty:
         query_filter["difficulty"] = difficulty
     if status:
         query_filter["status"] = status
+    if is_seed is not None:
+        query_filter["is_seed"] = is_seed
     if tech_stack:
         query_filter["tech_stack"] = {"$all": tech_stack}
     if search:
@@ -412,6 +422,108 @@ async def cancel_deletion_request(
     return {"message": "Deletion request cancelled"}
 
 
+async def _join_seed_project(project: Project, user: User, data: "JoinRequestCreate") -> dict:
+    """
+    Join flow for community starter projects (is_seed=True). No approval cycle:
+
+      1. If the project is still owned by the ghost community account, the caller
+         atomically takes ownership. The update only matches while owner_id is
+         still the ghost id, so with concurrent joiners exactly one wins.
+      2. Otherwise (already adopted, slots remaining) the caller joins the team
+         instantly as a regular member.
+    """
+    collection = Project.get_pymongo_collection()
+    ghost_id = settings.GHOST_COMMUNITY_ID
+    became_owner = False
+
+    if project.owner_id == ghost_id:
+        # Atomic ownership flip — matches ONLY while nobody has adopted yet.
+        updated = await collection.find_one_and_update(
+            {"_id": project.id, "owner_id": ghost_id},
+            {"$set": {"owner_id": user.id}},
+            return_document=ReturnDocument.AFTER,
+        )
+        if updated:
+            became_owner = True
+
+    if became_owner:
+        await TeamMember(user_id=user.id, project_id=project.id, role="Owner").insert()
+        await Activity(
+            user_id=user.id,
+            project_id=project.id,
+            activity_type="user_joined",
+            title="Adopted a starter project",
+            description=f"{user.name} adopted '{project.title}' from the community and became its owner",
+        ).insert()
+        await award_xp(user, "became_owner", f"Adopted the starter project '{project.title}'")
+        await Notification(
+            user_id=user.id,
+            type="join_request_accepted",
+            title="You are now the owner! 🎉",
+            body=f"You adopted '{project.title}' — it's yours to lead. Good luck!",
+            related_id=project.id,
+        ).insert()
+        logger.info("Starter project adopted: project=%s new_owner=%s", project.id, user.id)
+        return {
+            "message": "You adopted this project and are now its owner",
+            "id": None,
+            "auto_accepted": True,
+            "became_owner": True,
+        }
+
+    # Already adopted — join instantly while a slot remains (atomic $inc guard
+    # prevents overfilling when several instant joiners land together).
+    result = await collection.update_one(
+        {"_id": project.id, "team_size": {"$lt": project.max_team_size}},
+        {"$inc": {"team_size": 1}},
+    )
+    if result.matched_count == 0:
+        raise HTTPException(status_code=409, detail="This starter project just filled up")
+
+    join_request = JoinRequest(
+        user_id=user.id,
+        project_id=project.id,
+        role=data.role,
+        message=data.message,
+        status="accepted",
+    )
+    await join_request.insert()
+
+    await TeamMember(user_id=user.id, project_id=project.id, role=data.role).insert()
+
+    # Close the project if this join filled the last slot
+    fresh = await Project.find_one(Project.id == project.id)
+    if fresh and fresh.team_size >= fresh.max_team_size and fresh.status == "open":
+        fresh.status = "closed"
+        await fresh.save()
+
+    await Activity(
+        user_id=user.id,
+        project_id=project.id,
+        activity_type="user_joined",
+        title="Joined a project",
+        description=f"A new member joined '{project.title}' as {data.role}",
+    ).insert()
+
+    await award_xp(user, "joined_team", f"Joined '{project.title}'")
+
+    await Notification(
+        user_id=user.id,
+        type="join_request_accepted",
+        title="Welcome to the team! 🎉",
+        body=f"You've been accepted into '{project.title}' as {data.role}.",
+        related_id=project.id,
+    ).insert()
+
+    logger.info("Instant join on starter project: project=%s user=%s", project.id, user.id)
+    return {
+        "message": "Welcome to the team! Starter projects accept members instantly.",
+        "id": join_request.id,
+        "auto_accepted": True,
+        "became_owner": False,
+    }
+
+
 @router.post("/{project_id}/join-requests", status_code=201)
 @limiter.limit("10/minute")
 async def submit_join_request(
@@ -433,6 +545,10 @@ async def submit_join_request(
     )
     if existing_member:
         raise HTTPException(status_code=409, detail="You are already a member of this project")
+
+    # Community starter projects: instant joins, no approval cycle
+    if project.is_seed:
+        return await _join_seed_project(project, current_user, data)
 
     existing_request = await JoinRequest.find_one(
         JoinRequest.project_id == project_id,

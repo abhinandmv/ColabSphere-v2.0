@@ -31,6 +31,8 @@ class User(Document):
     privacy_accepted_at: Optional[datetime] = None
     xp_points: int = 0
     level: str = "Rookie"
+    # Transparent system account ("ColabSphere Community") that owns starter projects
+    is_ghost: bool = False
     created_at: datetime = Field(default_factory=datetime.utcnow)
     deletion_requested_at: Optional[datetime] = None
 
@@ -66,6 +68,8 @@ class Project(Document):
     team_size: int = 1
     status: str = "open"
     is_beginner_friendly: bool = False
+    # Community starter project owned by the ghost account until adopted
+    is_seed: bool = False
     github_url: Optional[str] = None
     figma_url: Optional[str] = None
     docs_url: Optional[str] = None

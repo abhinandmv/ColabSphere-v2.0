@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     # Rate limiting
     RATE_LIMIT_PER_MINUTE: int = 60
 
+    # Transparent account that owns community starter projects until adopted.
+    # The first real user to join a seed project atomically takes ownership.
+    GHOST_COMMUNITY_ID: str = "ghost-colabsphere-community"
+
     @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]

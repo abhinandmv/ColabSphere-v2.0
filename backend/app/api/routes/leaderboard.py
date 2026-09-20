@@ -25,9 +25,10 @@ async def get_leaderboard(
     days = PERIOD_DAYS.get(period)
 
     if days is None:
-        # All-time: just sort users by xp_points
+        # All-time: just sort users by xp_points.
+        # Exclude the transparent community account (owns starter projects, never ranks).
         users = (
-            await User.find()
+            await User.find({"is_ghost": {"$ne": True}})
             .sort("-xp_points")
             .limit(limit)
             .to_list()

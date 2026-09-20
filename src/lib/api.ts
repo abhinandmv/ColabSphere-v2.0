@@ -116,6 +116,7 @@ class ApiClient {
     status?: string;
     search?: string;
     tech_stack?: string[];
+    is_seed?: boolean;
   }) {
     const q = new URLSearchParams();
     if (params?.page) q.append("page", String(params.page));
@@ -124,6 +125,7 @@ class ApiClient {
     if (params?.status) q.append("status", params.status);
     if (params?.search) q.append("search", params.search);
     params?.tech_stack?.forEach((t) => q.append("tech_stack", t));
+    if (params?.is_seed !== undefined) q.append("is_seed", String(params.is_seed));
     return this.request<{ projects: any[]; total: number; page: number; total_pages: number }>(
       `/projects${q.toString() ? `?${q}` : ""}`
     );

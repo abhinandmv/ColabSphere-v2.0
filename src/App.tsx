@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
 import { ClerkProvider, useAuth as useClerkAuth } from "@clerk/react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { setTokenGetter } from "@/lib/api";
@@ -163,6 +163,46 @@ function ClerkProviderWithRouter({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Keyed on pathname so every route change gets a subtle fade/slide-in. */
+function AnimatedRoutes() {
+  const location = useLocation();
+  return (
+    <div key={location.pathname} className="page-enter">
+      <Suspense fallback={<PageLoader />}>
+        <Routes location={location}>
+          <Route path="/"                  element={<Index />} />
+          <Route path="/login/*"           element={<Login />} />
+          <Route path="/signup/*"          element={<Signup />} />
+          <Route path="/dashboard"         element={<Dashboard />} />
+          <Route path="/profile"           element={<Profile />} />
+          <Route path="/my-projects"       element={<MyProjects />} />
+          <Route path="/saved-projects"    element={<SavedProjects />} />
+          <Route path="/projects"          element={<Projects />} />
+          <Route path="/projects/new"      element={<CreateProject />} />
+          <Route path="/projects/:id"      element={<ProjectDetail />} />
+          <Route path="/projects/:id/chat" element={<TeamChat />} />
+          <Route path="/leaderboard"       element={<Leaderboard />} />
+          <Route path="/notifications"     element={<Notifications />} />
+          <Route path="/settings/*"        element={<Settings />} />
+          <Route path="/how-it-works"      element={<HowItWorks />} />
+          <Route path="/about"             element={<About />} />
+          <Route path="/pricing"           element={<Pricing />} />
+          <Route path="/blog"              element={<Blog />} />
+          <Route path="/blog/:slug"        element={<BlogPost />} />
+          <Route path="/guides"            element={<Guides />} />
+          <Route path="/community"         element={<Community />} />
+          <Route path="/help"              element={<Help />} />
+          <Route path="/contact"           element={<Contact />} />
+          <Route path="/privacy"           element={<Privacy />} />
+          <Route path="/terms"             element={<Terms />} />
+          <Route path="/success-stories"   element={<SuccessStories />} />
+          <Route path="*"                  element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </div>
+  );
+}
+
 const App = () => {
   if (isMissingKey) {
     return <SetupScreen />;
@@ -183,37 +223,7 @@ const App = () => {
               <TooltipProvider>
                 <Toaster />
                 <Sonner />
-                <Suspense fallback={<PageLoader />}>
-                  <Routes>
-                    <Route path="/"                  element={<Index />} />
-                    <Route path="/login/*"           element={<Login />} />
-                    <Route path="/signup/*"          element={<Signup />} />
-                    <Route path="/dashboard"         element={<Dashboard />} />
-                    <Route path="/profile"           element={<Profile />} />
-                    <Route path="/my-projects"       element={<MyProjects />} />
-                    <Route path="/saved-projects"    element={<SavedProjects />} />
-                    <Route path="/projects"          element={<Projects />} />
-                    <Route path="/projects/new"      element={<CreateProject />} />
-                    <Route path="/projects/:id"      element={<ProjectDetail />} />
-                    <Route path="/projects/:id/chat" element={<TeamChat />} />
-                    <Route path="/leaderboard"       element={<Leaderboard />} />
-                    <Route path="/notifications"     element={<Notifications />} />
-                    <Route path="/settings/*"        element={<Settings />} />
-                    <Route path="/how-it-works"      element={<HowItWorks />} />
-                    <Route path="/about"             element={<About />} />
-                    <Route path="/pricing"           element={<Pricing />} />
-                    <Route path="/blog"              element={<Blog />} />
-                    <Route path="/blog/:slug"        element={<BlogPost />} />
-                    <Route path="/guides"            element={<Guides />} />
-                    <Route path="/community"         element={<Community />} />
-                    <Route path="/help"              element={<Help />} />
-                    <Route path="/contact"           element={<Contact />} />
-                    <Route path="/privacy"           element={<Privacy />} />
-                    <Route path="/terms"             element={<Terms />} />
-                    <Route path="/success-stories"   element={<SuccessStories />} />
-                    <Route path="*"                  element={<NotFound />} />
-                  </Routes>
-                </Suspense>
+                <AnimatedRoutes />
                 <CookieConsent />
               </TooltipProvider>
             </AuthProvider>

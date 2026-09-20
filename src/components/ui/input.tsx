@@ -8,17 +8,17 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
       <input
         type={type}
         className={cn(
-          // Layout
-          "flex h-10 w-full rounded-lg px-3 py-2 text-sm",
-          // Dark surface
-          "bg-background border border-border dark:bg-zinc-900/60 dark:border-zinc-700/80",
+          // Layout — editorial 2px radius
+          "flex h-10 w-full rounded-sm px-3 py-2 text-sm",
+          // Surface
+          "bg-card border border-border",
           // Text
-          "text-foreground placeholder:text-muted-foreground dark:text-zinc-100 dark:placeholder:text-zinc-500",
-          // Ring / focus
+          "text-foreground placeholder:text-muted-foreground",
+          // Ring / focus — terracotta
           "ring-offset-background focus-visible:outline-none",
-          "focus-visible:border-violet-500/70 focus-visible:ring-2 focus-visible:ring-violet-500/30 focus-visible:ring-offset-0",
+          "focus-visible:border-terracotta focus-visible:ring-2 focus-visible:ring-terracotta/25 focus-visible:ring-offset-0",
           // File inputs
-          "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground dark:file:text-zinc-300",
+          "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
           // Disabled
           "disabled:cursor-not-allowed disabled:opacity-40",
           // Transition
