@@ -242,38 +242,32 @@ async def seed_all(log=None) -> dict:
     """
     Ensure the ghost user and all starter projects exist.
 
-    Idempotent and adoption-safe — called both by the CLI entrypoint below and
-    automatically on FastAPI startup (app.main lifespan), so a fresh database
-    is populated without any manual step.
+    Idempotent and adoption-safe. PURE: assumes the DB connection is already
+    initialized (the app's lifespan or the CLI below owns the connection
+    lifecycle). This function NEVER opens or closes connections — that
+    guarantees it can never disturb the running app's MongoDB access.
 
     Returns a small summary dict: {"created": n, "refreshed": n, "adopted": n}.
     """
     emit = log or (lambda *a, **k: None)
-    # When invoked from the app lifespan, Beanie is already initialized — reuse
-    # that connection and NEVER close it (closing would kill the running app's
-    # DB access). Only the standalone CLI path opens and closes its own client.
-    owns_connection = False
-    try:
-        Project.get_pymongo_collection()
-    except Exception:
-        await init_db(settings.MONGODB_URL)
-        owns_connection = True
-    try:
-        ghost = await ensure_ghost_user()
-        emit("Ghost community user ready: %s", ghost.id)
-        return await seed_starter_projects(ghost, emit)
-    finally:
-        if owns_connection:
-            await close_db()
+    ghost = await ensure_ghost_user()
+    emit("Ghost community user ready: %s", ghost.id)
+    return await seed_starter_projects(ghost, emit)
 
 
 async def main() -> None:
+    """CLI entrypoint — owns the connection lifecycle itself."""
     print("Seeding ColabSphere community starter projects…")
 
     def _print(msg, *args):
         print(msg % args if args else msg)
 
-    summary = await seed_all(log=_print)
+    await init_db(settings.MONGODB_URL)
+    try:
+        summary = await seed_all(log=_print)
+    finally:
+        await close_db()
+
     print(
         f"Done. Starters: {summary['created']} created, "
         f"{summary['refreshed']} refreshed, {summary['adopted']} already adopted."
