@@ -186,8 +186,9 @@ async def ensure_ghost_user() -> User:
     return ghost
 
 
-async def seed_starter_projects(ghost: User) -> None:
+async def seed_starter_projects(ghost: User, emit=None) -> dict:
     """Create missing starters; refresh unclaimed ones; never touch adopted ones."""
+    emit = emit or (lambda *a, **k: None)
     titles = [p["title"] for p in STARTER_PROJECTS]
     existing = await Project.find(In(Project.title, titles)).to_list()
     by_title = {p.title: p for p in existing}
@@ -206,7 +207,7 @@ async def seed_starter_projects(ghost: User) -> None:
             )
             await project.insert()
             created += 1
-            print(f"  created  starter      {project.title}")
+            emit("  created  starter      %s", project.title)
             continue
 
         if project.owner_id == ghost.id:
@@ -218,26 +219,61 @@ async def seed_starter_projects(ghost: User) -> None:
                 project.status = "open"
             await project.save()
             refreshed += 1
-            print(f"  refreshed starter     {project.title}")
+            emit("  refreshed starter     %s", project.title)
         else:
             adopted += 1
-            print(f"  adopted (skipped)     {project.title}  owner={project.owner_id}")
+            emit("  adopted (skipped)     %s  owner=%s", project.title, project.owner_id)
 
-    print(
-        f"\nStarter projects: {created} created, {refreshed} refreshed, "
-        f"{adopted} already adopted (untouched)"
+    summary = {
+        "created": created,
+        "refreshed": refreshed,
+        "adopted": adopted,
+    }
+    emit(
+        "\nStarter projects: %d created, %d refreshed, %d already adopted (untouched)",
+        created,
+        refreshed,
+        adopted,
     )
+    return summary
+
+
+async def seed_all(log=None) -> dict:
+    """
+    Ensure the ghost user and all starter projects exist.
+
+    Idempotent and adoption-safe — called both by the CLI entrypoint below and
+    automatically on FastAPI startup (app.main lifespan), so a fresh database
+    is populated without any manual step.
+
+    Returns a small summary dict: {"created": n, "refreshed": n, "adopted": n}.
+    """
+    emit = log or (lambda *a, **k: None)
+    # When invoked from the app lifespan, Beanie is already initialized —
+    # don't create a second Motor client. The CLI path initializes here.
+    try:
+        Project.get_pymongo_collection()
+    except Exception:
+        await init_db(settings.MONGODB_URL)
+    try:
+        ghost = await ensure_ghost_user()
+        emit("Ghost community user ready: %s", ghost.id)
+        return await seed_starter_projects(ghost, emit)
+    finally:
+        await close_db()
 
 
 async def main() -> None:
     print("Seeding ColabSphere community starter projects…")
-    await init_db(settings.MONGODB_URL)
-    try:
-        ghost = await ensure_ghost_user()
-        await seed_starter_projects(ghost)
-        print("Done.")
-    finally:
-        await close_db()
+
+    def _print(msg, *args):
+        print(msg % args if args else msg)
+
+    summary = await seed_all(log=_print)
+    print(
+        f"Done. Starters: {summary['created']} created, "
+        f"{summary['refreshed']} refreshed, {summary['adopted']} already adopted."
+    )
 
 
 if __name__ == "__main__":
