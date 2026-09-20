@@ -1,4 +1,5 @@
 """FastAPI application entry point."""
+import asyncio
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +19,7 @@ from app.core.exceptions import (
 )
 from app.db.session import init_db, close_db
 from app.middleware.security_headers import SecurityHeadersMiddleware
+from app.middleware.error_handling import CatchAllErrorsMiddleware
 from app.api.routes import (
     users, projects, join_requests, team, chat,
     dashboard, bookmarks, activity, files, notifications, leaderboard,
@@ -38,12 +40,18 @@ async def lifespan(app: FastAPI):
     # Community starter projects: make sure they exist on every boot.
     # Idempotent — creates missing starters, refreshes unclaimed ones, and
     # never touches projects already adopted by a real user.
+    # Runs as a detached background task so startup (and request serving) is
+    # never blocked or affected by seeding — worst case the starters appear a
+    # few seconds late.
     if settings.ENVIRONMENT != "test":
-        try:
-            from scripts.seed_projects import seed_all
-            await seed_all(log=logger.info)
-        except Exception:
-            logger.exception("Starter-project seeding failed (non-fatal)")
+        async def _seed_starters() -> None:
+            try:
+                from scripts.seed_projects import seed_all
+                await seed_all(log=logger.info)
+            except Exception:
+                logger.exception("Starter-project seeding failed (non-fatal)")
+
+        asyncio.create_task(_seed_starters())
 
     yield
     await chat.manager.shutdown()
@@ -62,6 +70,11 @@ app = FastAPI(
 app.state.limiter = limiter
 if not is_test_env:
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Innermost: convert unhandled route exceptions to JSON 500s BEFORE the CORS
+# middleware sees them, so error responses still carry CORS headers (browsers
+# show the real error instead of an opaque "Failed to fetch").
+app.add_middleware(CatchAllErrorsMiddleware)
 
 # CORS must be inner so SecurityHeadersMiddleware wraps ALL responses (including preflight)
 app.add_middleware(
