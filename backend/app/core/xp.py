@@ -10,6 +10,7 @@ XP_EVENTS: dict[str, int] = {
     "project_completed": 100,  # when a project's status is set to "closed"
     "joined_team": 15,
     "accepted_request": 10,    # awarded to the project owner who accepts someone
+    "became_owner": 20,        # bonus for adopting a community starter project
     "file_uploaded": 5,
     "onboarding_completed": 25,
     "message_milestone_10": 5, # every 10th chat message sent

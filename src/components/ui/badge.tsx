@@ -5,31 +5,37 @@ import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
   // base — square shape, tight padding, small caps feel
-  "inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-sm border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-1 focus:ring-ring",
   {
     variants: {
       variant: {
-        // ── Default: stone/zinc ───────────────────────────────────────
+        // ── Default: warm neutral surface ─────────────────────────────
         default:
-          "bg-stone-100 text-stone-900 border border-stone-200 hover:bg-stone-200 dark:bg-zinc-800/70 dark:text-zinc-300 dark:border-zinc-700/60 dark:hover:bg-zinc-800",
-        // ── Secondary: slightly more muted ────────────────────────────
+          "bg-secondary text-secondary-foreground border-border hover:bg-accent/10",
+
+        // ── Secondary: more muted ─────────────────────────────────────
         secondary:
-          "bg-stone-50 text-stone-500 border border-stone-200 hover:bg-stone-100 dark:bg-zinc-900/80 dark:text-zinc-400 dark:border-zinc-800/80 dark:hover:bg-zinc-800/60",
+          "bg-transparent text-muted-foreground border-border hover:bg-foreground/5",
+
         // ── Destructive ───────────────────────────────────────────────
         destructive:
-          "bg-red-100 text-red-600 border border-red-200 hover:bg-red-200 dark:bg-red-950/60 dark:text-red-400 dark:border-red-900/50 dark:hover:bg-red-950/80",
+          "bg-destructive/10 text-destructive border border-destructive/30 hover:bg-destructive/20",
+
         // ── Outline: border only ──────────────────────────────────────
         outline:
-          "text-stone-700 border border-stone-300 bg-transparent hover:bg-stone-100 dark:text-zinc-300 dark:border-zinc-700 dark:hover:bg-zinc-800/40",
-        // ── Accent: purple glow, use on featured/highlighted items ────
+          "text-foreground border-border bg-transparent hover:bg-foreground/5",
+
+        // ── Accent: terracotta highlight ──────────────────────────────
         accent:
-          "bg-violet-100 text-violet-700 border border-violet-200 hover:bg-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/50 dark:hover:bg-violet-950/80",
+          "bg-terracotta/10 text-terracotta border border-terracotta/30 hover:bg-terracotta/20",
+
         // ── Success ───────────────────────────────────────────────────
         success:
-          "bg-emerald-100 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-900/50",
+          "bg-success/10 text-success border border-success/30",
+
         // ── Warning ───────────────────────────────────────────────────
         warning:
-          "bg-amber-100 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-400 dark:border-amber-900/50",
+          "bg-warning/10 text-warning border border-warning/30",
       },
     },
     defaultVariants: {

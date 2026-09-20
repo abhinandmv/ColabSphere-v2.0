@@ -3,8 +3,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import HeroSection from "@/components/home/HeroSection";
+import TechMarquee from "@/components/home/TechMarquee";
 import FeaturesSection from "@/components/home/FeaturesSection";
-import ProjectsPreview from "@/components/home/ProjectsPreview";
+import StartersSection from "@/components/home/StartersSection";
+import XpLadder from "@/components/home/XpLadder";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
+import FaqSection from "@/components/home/FaqSection";
 import CTASection from "@/components/home/CTASection";
 import { Loader2 } from "lucide-react";
 
@@ -29,8 +33,12 @@ const Index = () => {
       <Header />
       <main className="flex-1">
         <HeroSection />
+        <TechMarquee />
         <FeaturesSection />
-        <ProjectsPreview />
+        <StartersSection />
+        <XpLadder />
+        <TestimonialsSection />
+        <FaqSection />
         <CTASection />
       </main>
       <Footer />

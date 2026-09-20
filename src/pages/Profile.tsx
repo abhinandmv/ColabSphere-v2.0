@@ -309,7 +309,7 @@ const Profile = () => {
                 ) : (
                   <p className="mt-2 text-foreground">
                     {user.github ? (
-                      <a href={user.github} target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">
+                      <a href={user.github} target="_blank" rel="noopener noreferrer" className="text-terracotta hover:text-accent underline underline-offset-2">
                         {user.github}
                       </a>
                     ) : (
@@ -332,7 +332,7 @@ const Profile = () => {
                 ) : (
                   <p className="mt-2 text-foreground">
                     {user.linkedin ? (
-                      <a href={user.linkedin} target="_blank" rel="noopener noreferrer" className="text-violet-400 hover:text-violet-300">
+                      <a href={user.linkedin} target="_blank" rel="noopener noreferrer" className="text-terracotta hover:text-accent underline underline-offset-2">
                         {user.linkedin}
                       </a>
                     ) : (

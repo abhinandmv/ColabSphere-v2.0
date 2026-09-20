@@ -33,7 +33,7 @@ const transformActivityToFrontend = (item: IActivityItem): Activity => {
       break;
     case "project_permission":
       icon = CheckCircle;
-      iconColor = "bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-300";
+      iconColor = "bg-terracotta/15 text-terracotta";
       break;
     case "file_uploaded":
       icon = Upload;

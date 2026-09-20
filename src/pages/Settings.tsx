@@ -294,7 +294,7 @@ const Settings = () => {
                 </span>
                 <a
                   href="mailto:support@colabsphere.com"
-                  className="text-sm text-violet-400 hover:text-violet-300"
+                  className="text-sm text-terracotta hover:text-accent underline underline-offset-2"
                 >
                   info@colabsphere.com
                 </a>

@@ -178,30 +178,57 @@ const ProjectDetail = () => {
 
     setIsSubmitting(true);
     try {
-      await api.submitJoinRequest(project.id, {
+      const result = await api.submitJoinRequest(project.id, {
         role: selectedRole,
         message: joinMessage,
       });
 
+      // Starter projects auto-accept: the first joiner instantly becomes the owner
+      const autoAccepted = Boolean((result as Record<string, unknown>)?.auto_accepted);
+      const becameOwner = Boolean((result as Record<string, unknown>)?.became_owner);
+
       toast({
-        title: "Request sent!",
-        description: "The project owner will review your request.",
+        title: becameOwner
+          ? "You're now the owner! 🎉"
+          : autoAccepted
+            ? "Welcome to the team! 🎉"
+            : "Request sent!",
+        description: becameOwner
+          ? "You adopted this starter project — it's yours to lead."
+          : autoAccepted
+            ? "This is a starter project, so you're in instantly."
+            : "The project owner will review your request.",
       });
 
       setIsJoinDialogOpen(false);
 
-      // Refresh user's pending requests
-      const myRequests = await api.getMyJoinRequests();
-      const transformedMyRequests = myRequests.map(transformJoinRequestFromBackend);
-      const pendingRequest = transformedMyRequests.find(
-        (r) => r.projectId === project.id && r.status === "pending"
-      );
-      setUserPendingRequest(pendingRequest || null);
+      if (autoAccepted) {
+        // Refresh everything so the UI flips to member state immediately
+        const [projectData, teamData, requestsData] = await Promise.all([
+          api.getProjectById(project.id),
+          api.getTeamMembers(project.id),
+          api.getMyJoinRequests(),
+        ]);
+        setProject(transformProjectFromBackend(projectData));
+        setTeamMembers(teamData.map(transformTeamMemberFromBackend));
+        const transformedMine = requestsData.map(transformJoinRequestFromBackend);
+        setUserPendingRequest(
+          transformedMine.find((r) => r.projectId === project.id && r.status === "pending") || null
+        );
+      } else {
+        // Refresh user's pending requests
+        const myRequests = await api.getMyJoinRequests();
+        const transformedMyRequests = myRequests.map(transformJoinRequestFromBackend);
+        const pendingRequest = transformedMyRequests.find(
+          (r) => r.projectId === project.id && r.status === "pending"
+        );
+        setUserPendingRequest(pendingRequest || null);
 
-      if (isOwner) {
-        const requestsData = await api.getProjectJoinRequests(project.id);
-        const transformedRequests = requestsData.map(transformJoinRequestFromBackend);
-        setJoinRequests(transformedRequests);
+        if (isOwner) {
+          const requestsData = await api.getProjectJoinRequests(project.id);
+          const transformedRequests = requestsData.map(transformJoinRequestFromBackend);
+          setJoinRequests(transformedRequests);
+        }
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to send request';
@@ -344,11 +371,16 @@ const ProjectDetail = () => {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-6">
-            <div className="panel p-4 sm:p-6 md:p-8">
+            <div className="panel p-8">
               <div className="mb-8">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-3 mb-4">
+                      {project.isSeed && project.openToAdopt !== false && (
+                        <span className="meta-label bg-terracotta/10 text-terracotta border border-terracotta/40 px-2 py-1">
+                          🌱 Open to adopt
+                        </span>
+                      )}
                       {project.isBeginnerFriendly && (
                         <span className="meta-label bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-1">
                           ✨ Beginner Friendly
@@ -374,12 +406,29 @@ const ProjectDetail = () => {
                   </Avatar>
                   <div>
                     <p className="font-medium font-sans">{project.owner.name}</p>
-                    <p className="text-sm text-muted-foreground flex items-center gap-1 font-sans">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {project.owner.country}
-                    </p>
+                    {project.owner.country && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-1 font-sans">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {project.owner.country}
+                      </p>
+                    )}
                   </div>
                 </div>
+
+                {project.isSeed && project.openToAdopt !== false && !isOwner && !isMember && project.status === "open" && (
+                  <div className="mt-6 border border-terracotta/40 bg-terracotta/5 p-4 flex items-start gap-3">
+                    <span className="text-xl leading-none mt-0.5">🌱</span>
+                    <div>
+                      <p className="font-medium font-sans text-sm text-foreground">
+                        Community starter project — open to adopt
+                      </p>
+                      <p className="text-sm text-muted-foreground font-sans mt-0.5">
+                        Nobody owns this project yet. The first person to join becomes
+                        its owner (+20 XP bonus) and leads the team from here.
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
@@ -452,7 +501,7 @@ const ProjectDetail = () => {
 
             {/* Join Requests (Owner View) */}
             {isOwner && joinRequests.filter((r) => r.status === "pending").length > 0 && (
-              <div className="panel p-4 sm:p-6 md:p-8">
+              <div className="panel p-8">
                 <div className="mb-6">
                   <h2 className="font-serif text-2xl">Pending Requests</h2>
                   <hr className="divider-rule mt-4" />
@@ -549,7 +598,9 @@ const ProjectDetail = () => {
                         <DialogHeader>
                           <DialogTitle className="font-serif text-2xl">Join {project.title}</DialogTitle>
                           <DialogDescription className="font-sans text-muted-foreground">
-                            Send a request to join this project. The owner will review your application.
+                            {project.isSeed
+                              ? "Starter projects accept members instantly — and the first person to join becomes the owner."
+                              : "Send a request to join this project. The owner will review your application."}
                           </DialogDescription>
                         </DialogHeader>
                         <div className="space-y-6 mt-6 font-sans">

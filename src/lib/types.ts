@@ -38,6 +38,10 @@ export interface Project {
   teamSize: number;
   maxTeamSize: number;
   isBeginnerFriendly?: boolean;
+  /** Community starter project — first person to join becomes the owner */
+  isSeed?: boolean;
+  /** Seed project still owned by the community (nobody has adopted it yet) */
+  openToAdopt?: boolean;
   status: "open" | "closed";
   createdAt: string;
   externalLinks: {

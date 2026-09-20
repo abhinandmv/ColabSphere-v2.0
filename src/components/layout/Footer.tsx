@@ -108,7 +108,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground font-mono">
-            &copy; {new Date().getFullYear()} ColabSphere.
+            &copy; {new Date().getFullYear()} ColabSphere. All rights reserved.
           </p>
           <p className="text-xs text-muted-foreground font-mono">
             Designed for builders.

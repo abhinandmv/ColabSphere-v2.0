@@ -15,6 +15,8 @@ export function transformProjectFromBackend(backendProject: any): Project {
     teamSize: backendProject.team_size || 0,
     maxTeamSize: backendProject.max_team_size,
     isBeginnerFriendly: backendProject.is_beginner_friendly || false,
+    isSeed: backendProject.is_seed || false,
+    openToAdopt: backendProject.open_to_adopt || false,
     status: backendProject.status,
     externalLinks: {
       github: backendProject.github_url || undefined,
