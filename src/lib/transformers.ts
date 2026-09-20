@@ -1,4 +1,4 @@
-import type { Project, JoinRequest, TeamMember, ChatMessage, User } from './types';
+import type { Project, JoinRequest, TeamMember, ChatMessage, ChatUser, User } from './types';
 
 /**
  * Transform project data from backend (snake_case) to frontend (camelCase)
@@ -78,13 +78,16 @@ function transformUserFromBackend(backendUser: any): User {
     email: backendUser.email || '',
     name: backendUser.name,
     avatar: backendUser.avatar || undefined,
-    country: backendUser.country,
+    country: backendUser.country || '',
     timezone: backendUser.timezone || '',
     skills: backendUser.skills || [],
     interests: backendUser.interests || [],
     bio: backendUser.bio || '',
     github: backendUser.github || undefined,
     linkedin: backendUser.linkedin || undefined,
+    onboarding_completed: backendUser.onboarding_completed ?? false,
+    xp_points: backendUser.xp_points ?? 0,
+    level: backendUser.level || 'Rookie',
     createdAt: backendUser.created_at || new Date().toISOString(),
   };
 }
@@ -126,7 +129,11 @@ export function transformChatMessageFromBackend(backendMessage: any): ChatMessag
     id: backendMessage.id,
     projectId: backendMessage.project_id,
     userId: backendMessage.user_id,
-    user: transformUserFromBackend(backendMessage.user),
+    user: {
+      id: backendMessage.user.id,
+      name: backendMessage.user.name || 'Unknown',
+      avatar: backendMessage.user.avatar || undefined,
+    } satisfies ChatUser,
     content: backendMessage.content,
     createdAt: backendMessage.created_at,
   };
