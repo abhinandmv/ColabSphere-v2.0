@@ -249,18 +249,22 @@ async def seed_all(log=None) -> dict:
     Returns a small summary dict: {"created": n, "refreshed": n, "adopted": n}.
     """
     emit = log or (lambda *a, **k: None)
-    # When invoked from the app lifespan, Beanie is already initialized —
-    # don't create a second Motor client. The CLI path initializes here.
+    # When invoked from the app lifespan, Beanie is already initialized — reuse
+    # that connection and NEVER close it (closing would kill the running app's
+    # DB access). Only the standalone CLI path opens and closes its own client.
+    owns_connection = False
     try:
         Project.get_pymongo_collection()
     except Exception:
         await init_db(settings.MONGODB_URL)
+        owns_connection = True
     try:
         ghost = await ensure_ghost_user()
         emit("Ghost community user ready: %s", ghost.id)
         return await seed_starter_projects(ghost, emit)
     finally:
-        await close_db()
+        if owns_connection:
+            await close_db()
 
 
 async def main() -> None:
