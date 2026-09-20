@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import ProjectCard from "@/components/projects/ProjectCard";
@@ -29,6 +29,9 @@ const techOptions = [
 
 const Projects = () => {
   const { user } = useAuth();
+  const [searchParams] = useSearchParams();
+  // /projects?is_seed=true — show only community starter projects
+  const seedOnly = searchParams.get("is_seed") === "true";
   const [searchQuery, setSearchQuery] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState<string>("all");
   const [selectedTech, setSelectedTech] = useState<string[]>([]);
@@ -73,6 +76,10 @@ const Projects = () => {
           params.tech_stack = selectedTech;
         }
 
+        if (seedOnly) {
+          params.is_seed = true;
+        }
+
         // Call API
         const response = await api.getProjects(params);
 
@@ -90,7 +97,7 @@ const Projects = () => {
     };
 
     fetchProjects();
-  }, [searchQuery, difficultyFilter, selectedTech, statusFilter, currentPage]);
+  }, [searchQuery, difficultyFilter, selectedTech, statusFilter, currentPage, seedOnly]);
 
   const toggleTech = (tech: string) => {
     if (selectedTech.includes(tech)) {
@@ -125,10 +132,12 @@ const Projects = () => {
           className={`flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-12 reveal ${headerReveal.isVisible ? 'visible' : ''}`}
         >
           <div>
-            <h1 className="mb-4">Browse Projects</h1>
+            <h1 className="mb-4">{seedOnly ? "Community Starters" : "Browse Projects"}</h1>
             <hr className="divider-rule-strong w-24 mb-4" />
             <p className="text-lg sm:text-xl text-muted-foreground font-serif">
-              Find your next team and build something amazing
+              {seedOnly
+                ? "Open to adopt — the first person to join each becomes its owner"
+                : "Find your next team and build something amazing"}
             </p>
           </div>
           {user && (
@@ -277,10 +286,20 @@ const Projects = () => {
           </>
         ) : (
           <div className="panel p-8 sm:p-16 text-center animate-fade-in">
-            <p className="text-muted-foreground mb-6 font-serif text-lg">No projects found matching your criteria.</p>
-            <button className="btn-outline-editorial" onClick={clearFilters}>
-              Clear filters
-            </button>
+            <p className="text-muted-foreground mb-6 font-serif text-lg">
+              {seedOnly
+                ? "No starter projects are available right now — check back soon, or create your own."
+                : "No projects found matching your criteria."}
+            </p>
+            {seedOnly ? (
+              <Link to="/projects/new">
+                <button className="btn-editorial">Create the first one</button>
+              </Link>
+            ) : (
+              <button className="btn-outline-editorial" onClick={clearFilters}>
+                Clear filters
+              </button>
+            )}
           </div>
         )}
       </main>

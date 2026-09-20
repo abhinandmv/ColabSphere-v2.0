@@ -34,6 +34,17 @@ async def lifespan(app: FastAPI):
     await init_db(settings.MONGODB_URL)
     await chat.manager.startup()
     logger.info("Connected to MongoDB | CORS origins: %s", settings.cors_origins_list)
+
+    # Community starter projects: make sure they exist on every boot.
+    # Idempotent — creates missing starters, refreshes unclaimed ones, and
+    # never touches projects already adopted by a real user.
+    if settings.ENVIRONMENT != "test":
+        try:
+            from scripts.seed_projects import seed_all
+            await seed_all(log=logger.info)
+        except Exception:
+            logger.exception("Starter-project seeding failed (non-fatal)")
+
     yield
     await chat.manager.shutdown()
     await close_db()

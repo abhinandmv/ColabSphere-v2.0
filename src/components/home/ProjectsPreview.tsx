@@ -9,7 +9,7 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 // Fallback samples — shown when the API is unreachable (e.g. backend asleep on shared hosting)
 const SAMPLE_PROJECTS: Project[] = [
   {
-    id: "1",
+    id: "sample-1",
     title: "AI Writing Assistant",
     description:
       "Building an open-source alternative to Grammarly using LLMs. Looking for frontend experts to build the text editor interface and backend devs for the inference API.",
@@ -26,7 +26,7 @@ const SAMPLE_PROJECTS: Project[] = [
     maxTeamSize: 4,
   },
   {
-    id: "2",
+    id: "sample-2",
     title: "Dev Portfolio Generator",
     description:
       "A simple tool that generates a beautiful developer portfolio from a GitHub username. Great project for beginners to learn React and API integration.",
@@ -56,7 +56,11 @@ const ProjectsPreview = () => {
       .getProjects({ page: 1, limit: 4, status: "open" })
       .then((res) => {
         if (cancelled) return;
-        const live = res.projects.map(transformProjectFromBackend);
+        const live = res.projects
+          .map(transformProjectFromBackend)
+          // Starters are featured in the "Adopt a project" section — keep this
+          // one for community/member projects so nothing repeats on the page.
+          .filter((p) => !p.isSeed);
         if (live.length > 0) setProjects(live.slice(0, 4));
       })
       .catch(() => {
@@ -90,15 +94,28 @@ const ProjectsPreview = () => {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          {projects.map((project, idx) => (
-            <div
-              key={project.id}
-              className="transition-all duration-700"
-              style={{ transitionDelay: `${Math.min(idx, 3) * 150}ms` }}
-            >
-              <ProjectCard project={project} />
-            </div>
-          ))}
+          {projects.map((project, idx) =>
+            project.id.startsWith("sample-") ? (
+              // Sample placeholders (backend not seeded yet) lead to the browse page
+              <Link
+                key={project.id}
+                to="/projects"
+                className="block transition-all duration-700"
+                style={{ transitionDelay: `${Math.min(idx, 3) * 150}ms` }}
+              >
+                <ProjectCard project={project} />
+              </Link>
+            ) : (
+              <Link
+                key={project.id}
+                to={`/projects/${project.id}`}
+                className="block transition-all duration-700"
+                style={{ transitionDelay: `${Math.min(idx, 3) * 150}ms` }}
+              >
+                <ProjectCard project={project} />
+              </Link>
+            )
+          )}
         </div>
       </div>
     </section>

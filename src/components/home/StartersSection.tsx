@@ -109,7 +109,7 @@ const StartersSection = () => {
               </p>
             </div>
             <Link
-              to="/projects"
+              to="/projects?is_seed=true"
               className="flex items-center gap-2 text-sm font-semibold text-foreground hover-underline pb-1 shrink-0"
             >
               Browse all starters <ArrowRight className="w-4 h-4" />
@@ -122,15 +122,28 @@ const StartersSection = () => {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
           }`}
         >
-          {starters.map((project, idx) => (
-            <div
-              key={project.id}
-              className="transition-all duration-700"
-              style={{ transitionDelay: `${idx * 120}ms` }}
-            >
-              <ProjectCard project={project} />
-            </div>
-          ))}
+          {starters.map((project, idx) =>
+            project.id.startsWith("sample-") ? (
+              // Sample placeholders (backend not seeded yet) lead to the browse page
+              <Link
+                key={project.id}
+                to="/projects"
+                className="block transition-all duration-700"
+                style={{ transitionDelay: `${idx * 120}ms` }}
+              >
+                <ProjectCard project={project} />
+              </Link>
+            ) : (
+              <Link
+                key={project.id}
+                to={`/projects/${project.id}`}
+                className="block transition-all duration-700"
+                style={{ transitionDelay: `${idx * 120}ms` }}
+              >
+                <ProjectCard project={project} />
+              </Link>
+            )
+          )}
         </div>
       </div>
     </section>

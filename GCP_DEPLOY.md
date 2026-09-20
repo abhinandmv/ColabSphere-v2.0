@@ -120,12 +120,19 @@ git push origin main
 
 ---
 
-## Part 4 — Seed the Community Starter Projects (one-time)
+## Part 4 — Community Starter Projects (automatic)
 
 The landing page has an **"Adopt a project"** section that lists community starter
 projects — open projects the **first joiner automatically becomes the owner of**
 (+20 XP bonus). They live in MongoDB owned by a transparent **"ColabSphere
-Community"** account. Seed them once with the idempotent script:
+Community"** account.
+
+**No manual step needed:** the backend seeds them automatically on every startup
+(idempotent — missing starters are created, unclaimed ones refreshed, adopted ones
+untouched). Watch for `Ghost community user ready` in the Cloud Run logs after the
+first deploy.
+
+Prefer to run it manually anyway (e.g. to seed before the first deploy):
 
 ```bash
 # From the project root — one-time, from any machine with Python 3.12+
@@ -146,7 +153,8 @@ What it does:
 - Safe to run again at any time (idempotent)
 
 After seeding, the landing page section and the "Open to adopt" badges fill in
-automatically on the next page load — no frontend change needed.
+automatically on the next page load — no frontend change needed. The manual run
+is optional; startup seeding keeps everything in sync regardless.
 
 > **Adoption flow (for reference):** joining a starter project skips the approval
 > cycle. The first joiner atomically becomes the owner (+20 XP `became_owner`
@@ -231,8 +239,9 @@ console.firebase.google.com → Hosting → usage + release history
 - Confirm the Firebase URL is added to Clerk's allowed origins
 
 **"Adopt a project" section is empty**
-- The seeder hasn't run yet — see Part 4. (The section shows a graceful empty
-  state until starter projects exist.)
+- Check Cloud Run logs for `Ghost community user ready` — startup seeding creates
+  the starters automatically. If seeding failed, the log shows
+  `Starter-project seeding failed` with the reason (usually a DB connection issue).
 
 ---
 
