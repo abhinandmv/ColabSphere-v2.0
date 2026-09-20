@@ -91,11 +91,18 @@ export interface JoinRequest {
 }
 
 // Chat message
+/** Minimal sender info the chat API returns ({ id, name, avatar }). */
+export interface ChatUser {
+  id: string;
+  name: string;
+  avatar?: string;
+}
+
 export interface ChatMessage {
   id: string;
   projectId: string;
   userId: string;
-  user: User;
+  user: ChatUser;
   content: string;
   createdAt: string;
 }
