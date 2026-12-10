@@ -1,133 +1,127 @@
 # ColabSphere
 
-> A high-density, professional collaboration platform designed for technical teams.
+> A collaboration platform for developers: find teammates, post projects, chat in real time and level up through XP.
 
-ColabSphere connects developers worldwide to collaborate on projects, build portfolios, and level up through a sophisticated XP architecture. Built with a responsive dual-mode glassmorphic interface, comprehensive team mechanics, and real-time connectivity.
+**Live:** [colabsphere.com](https://colabsphere.com)
 
----
-
-## Technical Architecture
-
-### Frontend Infrastructure
-- **Core Engine:** React 18 + Vite (TypeScript)
-- **Styling Matrix:** Tailwind CSS with a custom dynamic dual-mode (`zinc` dark / `stone` light) token system
-- **Component Library:** Headless Radix UI + shadcn/ui
-- **State Management:** TanStack React Query
-- **Routing:** React Router v6
-- **Authentication:** Clerk (`@clerk/react`)
-
-### Backend & Services
-- **Primary API:** FastAPI (Python 3.13)
-- **Real-time:** FastAPI WebSockets + Redis pub/sub
-- **Database:** MongoDB Atlas (Motor + Beanie ODM)
-- **Auth Verification:** Clerk JWT via PyJWT + JWKS
-- **Rate Limiting:** SlowAPI + Redis
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 ---
 
-## Core Systems
+## Features
 
-- **Advanced Project Discovery:** High-performance filtering and search logic by tech stack, difficulty, and status.
-- **Team Dynamics:** Consensual workflows for project deletion, 3-day retention policies for members, and dynamic invite states.
-- **Gamified Progression (XP):** Event-driven XP allocation (creating projects, joining teams, completing milestones) surfacing on realtime leaderboards.
-- **Dual-Mode Aesthetics:** A professional "8x Engineers" aesthetic featuring a high-contrast `zinc-950` dark mode and a warm `stone-50` light mode with dynamic semantic variable injection.
+- **Project discovery:** browse, search and filter projects by tech stack, difficulty and status. Bookmark the ones you like.
+- **Teams:** send and accept join requests, manage members, and delete a project only once the whole team agrees, with a 3-day retention period for members.
+- **Real-time team chat:** a WebSocket chat for every project, kept in sync across server instances with Redis pub/sub.
+- **XP and leaderboard:** earn XP for creating projects, joining teams and completing milestones, then climb the leaderboard.
+- **Dashboard and notifications:** activity feed, notifications and file uploads in one place.
+- **Dark and light themes:** a `zinc` dark mode and a `stone` light mode (see [THEME_GUIDE.md](THEME_GUIDE.md)).
 
----
+## Tech stack
 
-## Environment Setup
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, Vite, TypeScript, Tailwind CSS, shadcn/ui (Radix UI), TanStack Query, React Router v6 |
+| Backend | FastAPI (Python 3.12), WebSockets, SlowAPI rate limiting |
+| Data | MongoDB Atlas (Motor + Beanie ODM), Redis (pub/sub and rate limits) |
+| Auth | Clerk on the client; JWTs checked on the server against Clerk's public keys (JWKS) |
+| Hosting | Firebase Hosting (frontend), Google Cloud Run (backend) |
 
-### 1. Prerequisites
-- Python 3.11+
-- Redis (running locally or via Docker)
-- MongoDB Atlas cluster
-- Clerk project configuration
+## Project structure
 
-### 2. Backend Initialization (FastAPI)
+```
+.
+├── src/                 # React frontend (pages, components, hooks, contexts)
+├── public/              # Static assets
+├── backend/
+│   ├── app/
+│   │   ├── api/routes/  # projects, team, chat, leaderboard, notifications, ...
+│   │   ├── core/        # config and security
+│   │   ├── db/          # MongoDB models and session
+│   │   ├── middleware/
+│   │   ├── schemas/
+│   │   └── services/
+│   ├── tests/           # pytest security tests
+│   ├── scripts/         # seed data
+│   └── Dockerfile
+├── cloudbuild.yaml      # Backend deploy to Cloud Run
+└── .github/workflows/   # Frontend deploy to Firebase Hosting
+```
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18+ and npm
+- Python 3.12
+- Redis, running locally or in Docker (`docker run -p 6379:6379 redis`)
+- A MongoDB Atlas cluster
+- A Clerk application
+
+### 1. Backend
 
 ```bash
 cd backend
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-```
-
-**Required `.env` Variables:**
-```ini
-MONGODB_URL="mongodb+srv://..."
-CLERK_PUBLISHABLE_KEY="pk_..."
-CLERK_JWKS_URL="https://.../.well-known/jwks.json"
-CORS_ORIGINS="http://localhost:5173,http://localhost:8080"
-REDIS_URL="redis://localhost:6379/0"
-ENVIRONMENT="development"
-```
-
-```bash
-# 1. Start the Python FastAPI backend (primary)
-cd backend
-# Activate venv if needed: source .venv/bin/activate  (or python -m venv .venv)
-pip install -r requirements.txt
+cp .env.example .env        # then fill in the values
 uvicorn app.main:app --reload --port 8001
-
-# API docs: http://localhost:8001/docs
-# Routes live under /api (e.g. /api/projects, /api/notifications)
 ```
 
-### 3. (Optional) Real-time / Legacy Node layer
-Some WebSocket features may still reference the Node backend:
+The API runs at `http://localhost:8001`, with interactive docs at `http://localhost:8001/docs`. All routes live under `/api`.
+
+### 2. Frontend
+
+In a second terminal, from the repository root:
+
+```bash
+npm install
+cp .env.example .env.local  # then fill in the values
+npm run dev
+```
+
+The app runs at `http://localhost:8080`. Vite forwards `/api` requests to the backend on port 8001.
+
+### Environment variables
+
+| File | Variable | Purpose |
+|---|---|---|
+| `backend/.env` | `MONGODB_URL` | MongoDB Atlas connection string |
+| | `CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| | `CLERK_JWKS_URL` | Clerk JWKS URL, used to check tokens |
+| | `CORS_ORIGINS` | Allowed frontend origins, comma-separated |
+| | `REDIS_URL` | Redis connection URL |
+| | `ENVIRONMENT` | `development`, `production` or `test` |
+| `.env.local` | `VITE_API_URL` | Backend URL (`/api` when developing locally) |
+| | `VITE_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+
+Both `.env.example` files explain each value.
+
+> **Security:** only `VITE_*` variables reach the browser, so never put secrets in `.env.local`. The backend checks Clerk tokens against Clerk's public keys, so you don't need `CLERK_SECRET_KEY` anywhere.
+
+## Running tests
 
 ```bash
 cd backend
-npm install
-npm run dev   # runs on port 8000 by default
+pytest
 ```
 
-### 4. Frontend
+The suite covers authentication, authorization, CORS, file uploads, input validation, rate limiting, security headers and WebSocket auth.
 
-```bash
-# From repository root
-npm install
-npm run dev
-# Runs on http://localhost:8080 (Vite proxies /api to backend:8001)
-```
+## Deployment
 
-**Important:** Make sure MongoDB and Redis are running locally before starting the backend. Copy and fill `backend/.env` (see `.env.example` guidance in root).
+Every push to `main` deploys automatically:
 
-**Required `.env.local` Variables:**
-```ini
-# For local dev (with built-in Vite proxy): often no need to set VITE_API_URL
-# or set VITE_API_URL="/api"
-VITE_API_URL="/api"
-VITE_CLERK_PUBLISHABLE_KEY="pk_..."
-```
+- **Frontend:** a GitHub Action builds the app with Vite and deploys `dist/` to Firebase Hosting.
+- **Backend:** Cloud Build builds `backend/Dockerfile` and deploys it to Cloud Run (`asia-south1`).
 
-```bash
-npm install
-npm run dev
-```
-*Client available at `http://localhost:8080` (Vite). The proxy in `vite.config.ts` forwards `/api` calls to the backend on 8001.*
-
-> **Security note:** Only `VITE_*` vars are safe for the frontend. Never store `CLERK_SECRET_KEY`, database URLs, or any secrets in `.env.local` or anywhere in the frontend. See `.env.example` for details. All secrets live in `backend/.env` and are used only server-side via JWKS verification (no secret keys are required on the backend either).
-
----
-
-## Deployment Strategy
-
-ColabSphere is optimized for distributed PaaS environments.
-
-**Recommended Topology (current):**
-- **Frontend + Backend:** Google Cloud Platform (asia-south1 / Mumbai region for compute)
-- **Database:** MongoDB Atlas (US data centers)
-- **Cache:** Redis (managed, e.g. on Google Cloud Memorystore or Upstash)
-- **Auth:** Clerk
-- **File storage:** Local `uploads/` in dev; recommend Google Cloud Storage in production
-
-See `backend/app/main.py` and `vite.config.ts` for local dev setup (Python FastAPI on 8001, Vite proxy).
-
-For production on Google Cloud, use Cloud Run / Compute Engine for the FastAPI app + appropriate static hosting / Cloud CDN for frontend. Update `uploads/` handling to use Google Cloud Storage buckets for scalable file storage.
-
----
+[GCP_DEPLOY.md](GCP_DEPLOY.md) has the full one-time setup.
 
 ## License
 
-This project is licensed under the MIT License.
+MIT. See [LICENSE](LICENSE).
