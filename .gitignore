@@ -117,3 +117,6 @@ service-account*.json
 # Old Node backend (if still present)
 backend/src/node_modules/
 backend/src/.env
+
+# Claude Code personal settings
+.claude/settings.local.json
